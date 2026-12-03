@@ -2,7 +2,7 @@
 
 [简体中文](README.md)
 
-Lookama is a digital pet that looks back at you. Move your pointer on Mac or slide your finger across an iPhone or iPad, and its eyes follow. With camera interaction on, it looks up when you come into view. When you settle down, it looks around, glancing back at you now and then.
+Lookama is a digital pet that looks back at you on Mac, iPhone, and iPad.
 
 [![Lookama (visit website)](assets/homepage.png)](https://lookama.yate.fun/en/)
 
@@ -11,20 +11,16 @@ Lookama is a digital pet that looks back at you. Move your pointer on Mac or sli
 [![Mac release](https://img.shields.io/github/v/release/yate-ge/Lookama?label=Mac%20release)](https://github.com/yate-ge/Lookama/releases/latest)
 [![License MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-## How your pet looks back
+## How to interact
 
-![Lookama follows the pointer from left to right, then looks up toward a face](assets/gaze-demo.gif)
+Move your pointer or slide your finger across the screen and your pet looks that way. Give it a tap and it squints. Keep teasing it and it gets grumpy. With camera interaction on, it looks up when you come into view.
 
-First the pet follows the pointer. Then it reacts as it would when someone comes into view with camera interaction on. The animation uses Lookama’s native interaction and rendering code with a simulated face position. No camera footage was recorded.
-
-You can play without the camera. Tap your pet for a reaction, or tease it a few times and it may turn away. If you turn camera interaction on, Lookama detects faces and hands on your device. Camera frames are never recorded, saved, or uploaded. See the [privacy policy](https://lookama.yate.fun/en/privacy/).
-
-Your desktop pet can be a sprite, a pair of eyes, or a figure peeking up from the bottom of the screen. On Mac, play with it in the live preview or use it as a system screen saver. On iPhone or iPad, leave the app open for company at your desk. Turn on the time display to use it as a desk clock.
+![Blueberry follows the pointer, responds to taps with hearts, gets grumpy, then looks up](assets/gaze-demo.gif)
 
 <p align="center">
-  <a href="assets/sprite.png"><img src="assets/sprite.png" width="32%" alt="Blue sprite with clock"></a>
-  <a href="assets/donut.png"><img src="assets/donut.png" width="32%" alt="Donut"></a>
-  <a href="assets/figure.png"><img src="assets/figure.png" width="32%" alt="Yellow figure with clock"></a>
+  <a href="assets/sprite.png"><img src="assets/sprite-preview.svg" width="32%" alt="Blue sprite with clock"></a>
+  <a href="assets/donut.png"><img src="assets/donut-preview.svg" width="32%" alt="Donut"></a>
+  <a href="assets/figure.png"><img src="assets/figure-preview.svg" width="32%" alt="Yellow figure with clock"></a>
 </p>
 
 ## Platforms

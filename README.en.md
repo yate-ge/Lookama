@@ -60,9 +60,9 @@ Restrict who can create release tags, restrict deployment tags on the `mac-relea
 | --- | --- |
 | `MAC_CERTIFICATE_BASE64` | Base64 of a Developer ID Application .p12 including its private key |
 | `MAC_CERTIFICATE_PASSWORD` | Password used to export the .p12 |
-| `MAC_NOTARY_KEY_BASE64` | Base64 of the App Store Connect team API private key (.p8) for notarization |
-| `MAC_NOTARY_KEY_ID` | Key ID of that API key |
-| `MAC_NOTARY_ISSUER_ID` | Issuer ID of the team key |
+| `MAC_NOTARY_APPLE_ID` | Sign-in email of the Apple Account used for notarization |
+| `MAC_NOTARY_TEAM_ID` | Apple Developer Team ID of the signing certificate |
+| `MAC_NOTARY_APP_PASSWORD` | Apple app-specific password generated for Lookama notarization |
 
 Set `CFBundleShortVersionString` in both `scripts/Info.plist` and `scripts/ScreenSaver-Info.plist` to the same three-part version and commit. Create and push the matching `vMAJOR.MINOR.PATCH` tag on that commit. After the tests pass, the workflow runs `scripts/release-mac.sh` to sign, notarize, and verify the app and DMG, then attaches the DMG to a GitHub Release for that tag. Missing credentials or failed checks stop publication.
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 : "${RUNNER_TEMP:?}" "${MAC_CERTIFICATE_BASE64:?}" "${MAC_CERTIFICATE_PASSWORD:?}"
-: "${MAC_NOTARY_KEY_BASE64:?}" "${MAC_NOTARY_KEY_ID:?}" "${MAC_NOTARY_ISSUER_ID:?}"
+: "${MAC_NOTARY_APPLE_ID:?}" "${MAC_NOTARY_TEAM_ID:?}" "${MAC_NOTARY_APP_PASSWORD:?}"
 
 original_umask="$(umask)"
 umask 077
@@ -30,11 +30,10 @@ security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password
 identity="$(security find-identity -v -p codesigning "$keychain" | awk -F'"' '$2 ~ /^Developer ID Application:/ {print $2}')"
 [[ -n "$identity" && "$identity" != *$'\n'* ]] || { echo 'Expected exactly one Developer ID Application identity'; exit 1; }
 
-printf '%s' "$MAC_NOTARY_KEY_BASE64" | base64 -D > "$scratch/notary.p8"
 export WATCHU_SIGNING_IDENTITY="$identity" WATCHU_NOTARY_PROFILE=lookama-release WATCHU_NOTARY_KEYCHAIN="$keychain"
-xcrun notarytool store-credentials "$WATCHU_NOTARY_PROFILE" --key "$scratch/notary.p8" \
-    --key-id "$MAC_NOTARY_KEY_ID" --issuer "$MAC_NOTARY_ISSUER_ID" --keychain "$keychain"
-rm -f "$scratch/cert.p12" "$scratch/notary.p8"
-unset MAC_CERTIFICATE_BASE64 MAC_CERTIFICATE_PASSWORD MAC_NOTARY_KEY_BASE64 MAC_NOTARY_KEY_ID MAC_NOTARY_ISSUER_ID
+xcrun notarytool store-credentials "$WATCHU_NOTARY_PROFILE" --apple-id "$MAC_NOTARY_APPLE_ID" \
+    --team-id "$MAC_NOTARY_TEAM_ID" --password "$MAC_NOTARY_APP_PASSWORD" --keychain "$keychain"
+rm -f "$scratch/cert.p12"
+unset MAC_CERTIFICATE_BASE64 MAC_CERTIFICATE_PASSWORD MAC_NOTARY_APPLE_ID MAC_NOTARY_TEAM_ID MAC_NOTARY_APP_PASSWORD
 umask "$original_umask"
 ./scripts/release-mac.sh

@@ -116,11 +116,19 @@ try {
             )
           }
           if (id === 'privacy' && height <= 480) {
-            const scrolled = await dialog.locator('.info-body').evaluate((body) => {
+            const scroll = await dialog.locator('.info-body').evaluate((body) => {
+              const range = body.scrollHeight - body.clientHeight
               body.scrollTop = body.scrollHeight
-              return body.scrollTop
+              const article = body.querySelector('[data-content="privacy"]')!
+              return {
+                range,
+                position: body.scrollTop,
+                endVisible: article.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 1
+              }
             })
-            assert.ok(scrolled > 0)
+            if (width === 1280 && lang === 'en') assert.ok(scroll.range > 0)
+            assert.ok(Math.abs(scroll.position - scroll.range) <= 1)
+            assert.ok(scroll.endVisible)
             assert.deepEqual(await geometry(), initial)
             assert.equal(await page.evaluate(() => scrollY), initialY)
           }

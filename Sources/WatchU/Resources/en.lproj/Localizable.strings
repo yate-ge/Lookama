@@ -444,10 +444,10 @@
 "settings.erase.confirm" = "Erase";
 "settings.erase.failed" = "Couldn’t erase the data: %@";
 
-"website.seo.home_title" = "Lookama | Interactive Mac Screen Saver and Digital Pet";
-"website.seo.home_description" = "A digital pet for your Mac screen saver, iPhone or iPad. Tap for a reaction, or show the time beside your pet and use your iPhone or iPad as a desk clock.";
-"website.seo.about_title" = "About Lookama | Meet Your Virtual Pet";
-"website.seo.about_description" = "Meet the avatar that follows your pointer or touch. Lookama runs as a desktop screen saver on Mac and stays awake on your desk on iPhone and iPad.";
+"website.seo.home_title" = "Lookama | A Digital Pet That Looks Back at You";
+"website.seo.home_description" = "A desktop pet for Mac, iPhone, and iPad. Its eyes follow your pointer or finger. With camera interaction on, it looks up when you come into view.";
+"website.seo.about_title" = "About Lookama | How Your Desktop Pet Looks Back";
+"website.seo.about_description" = "Meet the sprites, eyes, and figures that glance your way and look around on their own. Use Lookama as a Mac screen saver or keep your pet beside you on iPhone or iPad.";
 "website.seo.support_title" = "Lookama Support | Mac Screen Saver Setup and Camera Interaction";
 "website.seo.support_description" = "Set up the Lookama screen saver on your Mac, check camera permissions, or contact support for help.";
 "website.seo.privacy_title" = "Lookama Privacy Policy | Camera and Local Data";

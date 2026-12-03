@@ -2,18 +2,24 @@
 
 [English](README.en.md)
 
-Lookama 是一个有生命感的屏幕伙伴，提供 Mac、iPhone 与 iPad 端。屏幕里的形象会静静观察你，并与你互动。
+Lookama 是一只会回望你的数字宠物。在 Mac 上移动鼠标，或在 iPhone、iPad 上滑动手指，它的目光会跟过去。开启摄像头互动后，你来到屏幕前，它会抬眼看你。等你安静下来，它也会四处张望，偶尔再看你一眼。
 
-[![Lookama（访问官网）](assets/homepage.png)](https://lookama.yate.fun/)
+[![Lookama（访问官网）](assets/homepage.png)](https://lookama.yate.fun/zh/)
 
-[官网](https://lookama.yate.fun/) · [下载 Mac 版](https://github.com/yate-ge/Lookama/releases/latest) · App Store（iPhone 与 iPad）
+[官网](https://lookama.yate.fun/zh/) · [下载 Mac 版](https://github.com/yate-ge/Lookama/releases/latest)
 
 [![Mac 最新版本](https://img.shields.io/github/v/release/yate-ge/Lookama?label=Mac%20%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/yate-ge/Lookama/releases/latest)
 [![许可证 MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](LICENSE)
 
-它通过屏幕交互、桌面震动（iPhone 与 iPad）与可选的摄像头感知你，用视线和不同的表情回应，例如跟着光标或手指移动视线、反复打扰时生气避开，或是在长时间没有动静后渐渐犯困入睡等。包括摄像头画面在内，所有感知数据仅在本机处理，不保存也不上传。
+## 它怎么看你
 
-你可以在精灵、眼睛和玩偶三种形象间切换，自由搭配与设计形象。Mac 端可以作为 macOS 系统屏保运行，也支持时间显示，可以作为桌面时钟使用。
+![Lookama 的目光从左到右跟随鼠标，随后抬眼看向人脸的位置](assets/gaze-demo.gif)
+
+前半段是鼠标移动，后半段演示开启摄像头互动后，有人出现在屏幕前时的回应。动画由 Lookama 的原生互动和绘制代码生成，人脸位置使用模拟输入，未录制摄像头画面。
+
+不开摄像头也能玩。点一下，它会回应；反复逗它，它有时会不耐烦地转开。开启摄像头互动后，Lookama 只在设备上检测人脸和手的位置，摄像头画面不会录制、保存或上传。见[隐私政策](https://lookama.yate.fun/zh/privacy/)。
+
+这只互动桌宠可以是精灵、一双眼睛，或从屏幕底边探头的玩偶。Mac 上可以在实时预览里用鼠标逗它，也可以把它设为系统屏保。iPhone 和 iPad 上，打开 App 放在桌边就能常亮陪伴；打开时间显示，它也可以当桌面时钟。
 
 <p align="center">
   <a href="assets/sprite.png"><img src="assets/sprite.png" width="32%" alt="蓝色精灵与时钟"></a>

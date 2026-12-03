@@ -443,3 +443,23 @@
 "settings.erase.confirm_detail_mac" = "All presets and settings will be deleted, the default presets will return, and Lookama will reopen. This can’t be undone.";
 "settings.erase.confirm" = "Erase";
 "settings.erase.failed" = "Couldn’t erase the data: %@";
+
+"website.info.tab_about" = "About";
+"website.info.tab_support" = "Support";
+"website.info.tab_privacy" = "Privacy Policy";
+"website.info.tagline" = "A lively screen companion";
+"website.info.description" = "On Mac, Lookama runs as a screen saver. On iPhone and iPad, it stays awake on your desk. The on-screen avatar looks your way and interacts with you.";
+"website.info.contact" = "Contact us";
+"website.info.email_intro" = "Email us about a problem or send us a suggestion.";
+"website.info.faq" = "Common questions";
+"website.info.q_saver" = "How do I set up the Mac screen saver?";
+"website.info.a_saver" = "In Lookama, open Settings → Screen Saver and follow the steps to install the screen saver. Then select Lookama in System Settings.";
+"website.info.q_camera" = "Why isn’t the camera responding?";
+"website.info.a_camera" = "In Adjust Look, make sure Camera Interaction is on for the current preset. Then check that Lookama has camera access in your system settings.";
+"website.info.privacy_title" = "Privacy policy";
+"website.info.camera_title" = "Camera access";
+"website.info.camera_body" = "When you turn on Camera Interaction and allow camera access, Lookama detects the position of faces and hands only on this device. Camera frames are never recorded, saved, or uploaded.";
+"website.info.presets_title" = "Presets and settings";
+"website.info.presets_body" = "Your avatars, layouts, and settings are stored only on this device and are not uploaded. Lookama requires no account and collects no analytics or tracking data. You can delete individual presets from the Library or erase all data in Settings.";
+"website.info.email_title" = "Support email";
+"website.info.email_body" = "If you email us, we receive the address, message, and attachments you choose to send, and use them only to reply to your inquiry.";

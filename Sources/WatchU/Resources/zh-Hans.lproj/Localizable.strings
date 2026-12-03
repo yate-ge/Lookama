@@ -443,3 +443,23 @@
 "settings.erase.confirm_detail_mac" = "将删除所有方案和设置，恢复默认方案，并重新启动 Lookama。删除后无法恢复。";
 "settings.erase.confirm" = "清空";
 "settings.erase.failed" = "无法清空数据：%@";
+
+"website.info.tab_about" = "关于";
+"website.info.tab_support" = "支持";
+"website.info.tab_privacy" = "隐私政策";
+"website.info.tagline" = "有生命感的屏幕伙伴";
+"website.info.description" = "在 Mac 上，Lookama 作为系统屏保运行；在 iPhone 和 iPad 上，可放在桌边常亮陪伴。屏幕里的形象会看向你，并与你互动。";
+"website.info.contact" = "联系我们";
+"website.info.email_intro" = "遇到问题或有建议，请发邮件联系。";
+"website.info.faq" = "常见问题";
+"website.info.q_saver" = "怎样在 Mac 上启用屏保？";
+"website.info.a_saver" = "打开 Lookama 的「设置 → 屏保」，按提示安装屏保模块，再到系统设置中选用 Lookama。";
+"website.info.q_camera" = "摄像头没有反应怎么办？";
+"website.info.a_camera" = "在「调整外观」中确认当前方案已开启「摄像头互动」，再检查系统设置中是否已允许 Lookama 使用摄像头。";
+"website.info.privacy_title" = "隐私政策";
+"website.info.camera_title" = "摄像头";
+"website.info.camera_body" = "开启「摄像头互动」并允许使用摄像头后，Lookama 仅在当前设备上检测人脸和手的位置，不会录制、保存或上传摄像头画面。";
+"website.info.presets_title" = "方案与设置";
+"website.info.presets_body" = "形象、构图及应用设置仅保存在当前设备上，不会上传。Lookama 无需注册账号，不收集使用统计或追踪数据。你可以在方案库中删除单个方案，或在「设置」中清空所有数据。";
+"website.info.email_title" = "支持邮件";
+"website.info.email_body" = "发邮件联系我们时，我们会收到你的邮箱地址、邮件内容，以及主动添加的附件，仅用于回复你的问题与反馈。";

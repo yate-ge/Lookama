@@ -1,3 +1,4 @@
+import { bindInfo } from './site/info'
 import { portraitFooter } from './site/home-layout'
 import { strings, downloadWidths } from './site/strings'
 import './site/style.css'
@@ -100,7 +101,10 @@ function resize() {
   dotPositions = dots.map(centre)
   githubPoint = centre(document.querySelector('#github')!)
 }
-new ResizeObserver(resize).observe(document.querySelector('#stage')!)
+new ResizeObserver(() => {
+  resize()
+  start()
+}).observe(document.querySelector('#stage')!)
 resize()
 function titleGaze(index: number, centre: Point) {
   return cast.titleGaze(index, centre, l, time)
@@ -199,7 +203,7 @@ function render(now: number) {
   if (mouse)
     canvas.style.cursor =
       letter(mouse) >= 0 || cast.hit(ctx, mouse) ? 'pointer' : 'default'
-  request = requestAnimationFrame(render)
+  if (!info.open) request = requestAnimationFrame(render)
 }
 function start() {
   if (!document.hidden && !request) {
@@ -346,4 +350,14 @@ window.addEventListener('click', (e) => {
 window.addEventListener('wheel', activity, { passive: true })
 media.addEventListener('change', () => {
   if (media.matches) pages.cancel()
+})
+
+const info = bindInfo((open) => {
+  if (open) {
+    pages.cancel()
+    clearPress()
+    cast.leavePointer()
+    cast.setJoy(undefined, time)
+    mouse = mousePress = undefined
+  } else start()
 })

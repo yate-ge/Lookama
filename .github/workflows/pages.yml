@@ -18,6 +18,8 @@ jobs:
   build:
     if: ${{ !github.event.repository.private && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
+    env:
+      LOOKAMA_SUPPORT_EMAIL: ${{ vars.LOOKAMA_SUPPORT_EMAIL }}
     defaults:
       run:
         working-directory: website
@@ -43,6 +45,7 @@ jobs:
           echo "VITE_MAC_DMG_AVAILABLE=$available" >> "$GITHUB_ENV"
       - run: npm run build
       - run: npm test
+      - run: npm run test:panels
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

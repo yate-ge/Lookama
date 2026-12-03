@@ -10,10 +10,12 @@
     "test:reference": "tsx --test tests/*.reference.ts",
     "shots": "tsx tests/browser.ts",
     "postbuild": "node scripts/check-size.mjs",
-    "shots:layout": "tsx tests/layout-sheet.ts"
+    "shots:layout": "tsx tests/layout-sheet.ts",
+    "test:panels": "tsx tests/info-browser.ts"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^0.1.100",
+    "@types/node": "^22.20.7",
     "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",

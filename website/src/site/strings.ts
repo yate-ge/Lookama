@@ -14,7 +14,7 @@ export const strings = {
     mac: 'Download for Mac',
     github: 'GitHub project',
     nav: 'Pages',
-    sections: ['Home', 'Sprite', 'Eyes', 'Puppet'],
+    sections: ['Home', 'Sprite', 'Eyes', 'Figure'],
     page: 'Page %n'
   },
   zh: {

@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
+import { infoPages } from './scripts/info-pages'
 import { selectLanguage, strings } from './src/site/strings'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
   build: { target: 'es2022' },
   plugins: [
@@ -19,6 +20,11 @@ export default defineConfig({
             `><span class="en">${strings.en.mac}</span><span class="zh">${strings.zh.mac}</span></a>`
           )
       }
-    }
+    },
+    infoPages(
+      process.env.LOOKAMA_SUPPORT_EMAIL ??
+        loadEnv(mode, process.cwd(), 'LOOKAMA_').LOOKAMA_SUPPORT_EMAIL ??
+        ''
+    )
   ]
-})
+}))

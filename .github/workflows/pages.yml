@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths: ['website/**', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: ['Release macOS DMG']
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,6 +29,18 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci
+      - name: Check for the latest Mac download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(curl --silent --show-error --retry 3 --output "$RUNNER_TEMP/latest.json" --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/latest")
+          case "$status" in
+            200) available=$(jq -er '[.assets[] | select(.name == "Lookama.dmg" and .state == "uploaded" and .size > 0)] | length > 0 | tostring' "$RUNNER_TEMP/latest.json");;
+            404) available=false;;
+            *) echo "Release lookup returned HTTP $status"; exit 1;;
+          esac
+          echo "VITE_MAC_DMG_AVAILABLE=$available" >> "$GITHUB_ENV"
       - run: npm run build
       - run: npm test
       - uses: actions/configure-pages@v5

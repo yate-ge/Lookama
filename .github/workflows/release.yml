@@ -77,4 +77,5 @@ jobs:
           shopt -s nullglob
           files=(dmg/Lookama-"${GITHUB_REF_NAME#v}"-*.dmg)
           [[ ${#files[@]} == 1 ]] || { echo 'Expected one version-matched DMG'; exit 1; }
-          gh release create "$GITHUB_REF_NAME" "${files[0]}" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          mv -- "${files[0]}" dmg/Lookama.dmg
+          gh release create "$GITHUB_REF_NAME" dmg/Lookama.dmg --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

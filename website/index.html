@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0A0A0C" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="./allo-lookama.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>Lookama</title>
+  </head>
+  <body>
+    <main aria-label="Lookama">
+      <section aria-label="Home"></section>
+      <section aria-label="Sprite"></section>
+      <section aria-label="Eyes"></section>
+      <section aria-label="Puppet"></section>
+    </main>
+    <div id="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div id="titles"></div>
+    </div>
+    <a id="github" aria-label="GitHub project"
+      ><img src="./gh.svg" alt=""
+    /></a>
+    <div class="downloads">
+      <a id="mac">Download for Mac</a>
+      <a id="store"><i aria-hidden="true"></i>App Store</a>
+    </div>
+    <nav aria-label="Pages"></nav>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

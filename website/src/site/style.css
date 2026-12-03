@@ -1,0 +1,337 @@
+@font-face {
+  font-family: Allo;
+  src: url('/allo-lookama.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+  ascent-override: 100%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #0a0a0c;
+  --dot: white;
+  color-scheme: dark;
+  background: #0a0a0c;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+:root::-webkit-scrollbar {
+  display: none;
+}
+:root.driving {
+  scroll-snap-type: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #fff;
+  font:
+    600 15px/1 system-ui,
+    -apple-system,
+    'PingFang SC',
+    sans-serif;
+}
+section {
+  height: 100svh;
+  scroll-snap-align: start;
+}
+section:last-child {
+  height: 100dvh;
+}
+#stage,
+canvas,
+#titles,
+.word {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  pointer-events: none;
+}
+#stage {
+  background: var(--bg);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+canvas {
+  height: 100lvh;
+  touch-action: pan-y pinch-zoom;
+  pointer-events: auto;
+}
+.word {
+  margin: 0;
+  font-family: Allo, sans-serif;
+  line-height: 1;
+  font-weight: 800;
+  font-synthesis: none;
+}
+.glyph {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  transform-origin: 50% 76%;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+}
+.glyph i {
+  position: absolute;
+  background: currentColor;
+  border-radius: 50%;
+  width: 0.10547em;
+  height: 0.10547em;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#github,
+.downloads,
+nav {
+  position: fixed;
+  z-index: 1;
+}
+#github {
+  top: max(env(safe-area-inset-top), clamp(3px, calc(26dvh - 127px), 3.3dvh));
+  right: max(env(safe-area-inset-right), 2.3vw);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+#github img {
+  width: clamp(24px, 2.25vw, 32px);
+  filter: brightness(0) invert(1);
+}
+.downloads {
+  bottom: max(
+    env(safe-area-inset-bottom),
+    clamp(7px, calc(24dvh - 113px), 4.8dvh)
+  );
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+.downloads a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 45px;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  padding: 0 23px;
+  white-space: nowrap;
+  font: inherit;
+}
+a {
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#mac {
+  min-width: 140px;
+  background: #fff;
+  color: var(--bg);
+}
+#store {
+  min-width: 156px;
+  background: var(--bg);
+  color: #fff;
+}
+#store i {
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url('/appstore.svg') center / contain no-repeat;
+  -webkit-mask: url('/appstore.svg') center / contain no-repeat;
+}
+nav {
+  right: calc(3.2vw - 13px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+}
+nav button {
+  height: 21px;
+  width: 26px;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--dot);
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 8px;
+}
+nav button::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.36;
+}
+nav button[aria-current='page']::after {
+  width: 12px;
+  height: 12px;
+  opacity: 1;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #221a36;
+}
+.downloads a,
+#github {
+  transition: transform 0.16s;
+}
+@media (hover: hover) {
+  .downloads a:hover,
+  #github:hover {
+    transform: translateY(-2px) scale(1.035);
+  }
+  nav button:hover::after {
+    opacity: 0.85;
+  }
+}
+.downloads a:active,
+#github:active {
+  transform: scale(0.94);
+}
+@media (max-aspect-ratio: 1/1) {
+  #github {
+    top: max(5.5dvh, env(safe-area-inset-top));
+    right: max(4vw, env(safe-area-inset-right));
+  }
+  #github img {
+    width: 28px;
+  }
+  .downloads {
+    bottom: var(--button-bottom, calc(env(safe-area-inset-bottom) + 32px));
+    gap: 9px;
+  }
+  .downloads a {
+    padding: 0 17px;
+  }
+  #store {
+    color: var(--bg);
+    background: #fff;
+  }
+  #mac {
+    color: #fff;
+    background: var(--bg);
+  }
+  nav {
+    top: auto;
+    bottom: var(--dot-bottom, env(safe-area-inset-bottom));
+    right: 50%;
+    transform: translateX(50%);
+    flex-direction: row;
+  }
+  nav button {
+    width: 21px;
+    height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .downloads a,
+  #github {
+    transition: none;
+  }
+}
+
+.downloads {
+  gap: var(--gap-width, 9px);
+}
+#mac,
+#store {
+  min-width: 0;
+  padding: 0 5px;
+  height: calc(45px * var(--control-scale, 1));
+  font-size: calc(clamp(13px, 3.9vw, 15px) * var(--control-scale, 1));
+}
+#mac {
+  width: var(--mac-width, max-content);
+}
+#store {
+  width: var(--store-width, max-content);
+}
+#github {
+  width: calc(44px * var(--control-scale, 1));
+  height: calc(44px * var(--control-scale, 1));
+}
+nav button {
+  width: calc(26px * var(--control-scale, 1));
+  height: calc(21px * var(--control-scale, 1));
+}
+nav button::after {
+  width: calc(8px * var(--control-scale, 1));
+  height: calc(8px * var(--control-scale, 1));
+}
+nav button[aria-current='page']::after {
+  width: calc(12px * var(--control-scale, 1));
+  height: calc(12px * var(--control-scale, 1));
+}
+nav {
+  right: calc(3.2vw - 13px * var(--control-scale, 1));
+}
+#store i {
+  width: calc(20px * var(--control-scale, 1));
+  height: calc(20px * var(--control-scale, 1));
+}
+@media (max-aspect-ratio: 1/1) {
+  nav {
+    right: 50%;
+  }
+  nav button {
+    width: calc(21px * var(--control-scale, 1));
+    height: var(--dot-height, 20px);
+  }
+}
+nav {
+  transform-origin: right center;
+}
+
+#github img {
+  display: none;
+}
+#github::before {
+  content: '';
+  width: calc(clamp(24px, 2.25vw, 32px) * var(--control-scale, 1));
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: url('/gh.svg') center/contain no-repeat;
+  -webkit-mask: url('/gh.svg') center/contain no-repeat;
+}
+.downloads a {
+  border-color: var(--ink, white);
+}
+#mac {
+  color: var(--primary-ink, var(--bg));
+}
+#store {
+  color: var(--secondary-ink, white);
+}
+@media (max-aspect-ratio: 1/1) {
+  #github::before {
+    width: 28px;
+  }
+  #store {
+    color: var(--primary-ink, var(--bg));
+  }
+  #mac {
+    color: var(--secondary-ink, white);
+  }
+}

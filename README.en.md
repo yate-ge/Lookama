@@ -1,0 +1,57 @@
+# Lookama
+
+[简体中文](README.md)
+
+Lookama is a lively screen companion for Mac, iPhone, and iPad. The on-screen character quietly watches and interacts with you.
+
+It senses you through screen interaction, desk vibrations on iPhone and iPad, and optional camera input, responding with its gaze and changing expressions. It might follow your cursor or finger, turn away annoyed when poked too often, or slowly nod off when things stay quiet. All sensing data, including camera frames, is processed on device and never saved or uploaded.
+
+Switch between Sprite, Eyes, and Figure to design your own look. On Mac, Lookama can run as a macOS screen saver, and it also displays the time as a desk clock.
+
+## Platforms
+
+| | Mac | iPhone and iPad |
+| --- | --- | --- |
+| How you use it | System screen saver, full-screen preview, menu bar | Always-on full-screen companion for your desk |
+| How it senses you | Pointer, optional camera | Touch, desk vibration, optional camera |
+| Also | Remembers a layout for each display | Separate layouts for portrait and landscape, Home Screen and Lock Screen widgets, deep red in the dark |
+| Source code | This repository, MIT License | Not public |
+
+## Install on Mac
+
+Download the DMG from [Releases](https://github.com/yate-ge/Lookama/releases) and drag Lookama to Applications. Requires macOS 14 or later on Apple silicon.
+
+## Build for Mac
+
+Requires Xcode 26 or later.
+
+```sh
+./scripts/setup-signing.py
+./scripts/build-app.sh
+open dist/Lookama.app
+```
+
+Run `setup-signing.py` once. It creates a local development certificate in your login keychain, so permissions such as camera access carry over between builds.
+
+Run the tests:
+
+```sh
+swift test
+```
+
+## What's here
+
+| Path | Contents |
+| --- | --- |
+| `Sources/WatchU` | The Mac app, plus the characters, expressions, and interaction shared with iPhone and iPad |
+| `Sources/WatchUSaver` | The system screen saver |
+| `Tests` | Tests |
+| `scripts` | Building and releasing |
+| `website` | The website |
+| `ThirdParty` | Third-party reference code |
+
+`WatchU` is Lookama's former name and is still used in the code.
+
+## License
+
+The code is under the [MIT License](LICENSE). Some of the Sprite's shapes and animation algorithms are ported from [Bloub](https://github.com/jeremy-prt/bloub) (MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

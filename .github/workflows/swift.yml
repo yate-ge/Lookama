@@ -1,0 +1,28 @@
+name: macOS
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check animation engine
+        run: npm ci && npm run test:reference
+      - name: Test
+        run: swift test
+      - name: Package app
+        env:
+          WATCHU_SIGNING_IDENTITY: '-'
+        run: ./scripts/build-app.sh
+      - name: Archive app
+        run: ditto -c -k --keepParent dist/Lookama.app dist/Lookama-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lookama-macOS
+          path: dist/Lookama-macOS.zip
+          if-no-files-found: error

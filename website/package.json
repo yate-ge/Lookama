@@ -1,0 +1,22 @@
+{
+  "name": "lookama-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test tests/layout-budget.ts && tsx --test tests/*.test.ts",
+    "test:reference": "tsx --test tests/*.reference.ts",
+    "shots": "tsx tests/browser.ts",
+    "postbuild": "node scripts/check-size.mjs",
+    "shots:layout": "tsx tests/layout-sheet.ts"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^0.1.100",
+    "playwright-core": "^1.65.2",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.6"
+  }
+}

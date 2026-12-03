@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "bloub",
+  "name": "Bloub",
+  "author": "Jérémy Perret / bloub",
+  "bodyShape": "cercle",
+  "bodyColor": "#677498",
+  "eyeColor": "#F2EDFF",
+  "backgroundColor": "#000000",
+  "restExpression": "neutre",
+  "scale": 1,
+  "glow": {
+    "enabled": true,
+    "size": 1.3,
+    "brightness": 0.35
+  }
+}

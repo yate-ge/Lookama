@@ -4,12 +4,12 @@
 
 Lookama 是一个有生命感的屏幕伙伴，提供 Mac、iPhone 与 iPad 端。屏幕里的形象会静静观察你，并与你互动。
 
-[![Lookama 官网首页截图（访问官网）](assets/homepage.png)](https://lookama.yate.fun/)
+[![Lookama · 精灵、眼睛和玩偶（访问官网）](assets/homepage.png)](https://lookama.yate.fun/)
 
 [官网](https://lookama.yate.fun/) · [下载 Mac 版](https://github.com/yate-ge/Lookama/releases/latest) · App Store（iPhone 与 iPad）
 
 [![Mac 最新版本](https://img.shields.io/github/v/release/yate-ge/Lookama?label=Mac%20%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/yate-ge/Lookama/releases/latest)
-[![Mac 源码 MIT](https://img.shields.io/badge/Mac%20%E6%BA%90%E7%A0%81-MIT-blue)](LICENSE)
+[![许可证 MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](LICENSE)
 
 它通过屏幕交互、桌面震动（iPhone 与 iPad）与可选的摄像头感知你，用视线和不同的表情回应，例如跟着光标或手指移动视线、反复打扰时生气避开，或是在长时间没有动静后渐渐犯困入睡等。包括摄像头画面在内，所有感知数据仅在本机处理，不保存也不上传。
 

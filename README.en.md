@@ -4,12 +4,12 @@
 
 Lookama is a lively screen companion for Mac, iPhone, and iPad. The on-screen character quietly watches and interacts with you.
 
-[![Lookama website homepage screenshot (visit website)](assets/homepage.png)](https://lookama.yate.fun/)
+[![Lookama · Sprite, Eyes, and Figure (visit website)](assets/homepage.png)](https://lookama.yate.fun/)
 
 [Website](https://lookama.yate.fun/) · [Download for Mac](https://github.com/yate-ge/Lookama/releases/latest) · App Store (iPhone & iPad)
 
 [![Mac release](https://img.shields.io/github/v/release/yate-ge/Lookama?label=Mac%20release)](https://github.com/yate-ge/Lookama/releases/latest)
-[![Mac source MIT](https://img.shields.io/badge/Mac%20source-MIT-blue)](LICENSE)
+[![License MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 It senses you through screen interaction, desk vibrations on iPhone and iPad, and optional camera input, responding with its gaze and changing expressions. It might follow your cursor or finger, turn away annoyed when poked too often, or slowly nod off when things stay quiet. All sensing data, including camera frames, is processed on device and never saved or uploaded.
 

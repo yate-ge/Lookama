@@ -360,4 +360,4 @@ const info = bindInfo((open) => {
     cast.setJoy(undefined, time)
     mouse = mousePress = undefined
   } else start()
-})
+}, () => Math.round(pages.p) + 1)

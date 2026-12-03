@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { testLanguageSwitch } from './language-browser'
 import {
   htmlLang,
   languages,
@@ -33,6 +34,7 @@ try {
       ].find(existsSync)
   })
   try {
+    await testLanguageSwitch(browser, origin)
     const sitemap = await readFile('dist/sitemap.xml', 'utf8')
     const robots = await readFile('dist/robots.txt', 'utf8')
     assert.match(robots, /Sitemap: https:\/\/lookama\.yate\.fun\/sitemap.xml/)

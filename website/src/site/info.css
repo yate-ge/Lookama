@@ -20,7 +20,7 @@ html.info-open {
   height: 532px;
   max-width: none;
   max-height: calc(100dvh - 40px);
-  padding: 20px 34px 18px;
+  padding: 20px 34px 10px;
   border: 0;
   border-radius: 24px;
   overflow: hidden;
@@ -94,6 +94,7 @@ html.info-open {
   overflow: auto;
   overscroll-behavior: contain;
   margin-top: 20px;
+  margin-bottom: 8px;
 }
 #info article {
   display: none;
@@ -183,7 +184,7 @@ html.info-open {
     height: 632px;
     margin: 0;
     padding: 25px max(22px, env(safe-area-inset-right))
-      max(22px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-bottom))
       max(22px, env(safe-area-inset-left));
     max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
     border-radius: 26px 26px 0 0;
@@ -237,5 +238,54 @@ html.info-open {
     from {
       transform: translateY(100%);
     }
+  }
+}
+
+.language-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+  gap: 5px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.language-link span {
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask: url('/language-globe.svg') center / contain no-repeat;
+}
+#site-links .language-link {
+  color: var(--ink, white);
+  font-size: 16px;
+}
+#info footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  border-top: 1px solid #e7e5dd;
+}
+#info footer .language-link {
+  color: #44453f;
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .language-link:hover { text-decoration: underline; }
+}
+@media (max-aspect-ratio: 1/1), (max-height: 500px) and (pointer: coarse) {
+  #site-links {
+    left: max(4vw, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+  #site-links > a { pointer-events: auto; }
+  #site-links .language-link {
+    margin-right: auto;
+    font-size: 14px;
   }
 }

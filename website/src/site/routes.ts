@@ -1,3 +1,4 @@
+export const languagePreference = 'lookama.website.language'
 export const pages = ['about', 'support', 'privacy'] as const
 export type Page = (typeof pages)[number]
 export type SitePage = Page | 'home'

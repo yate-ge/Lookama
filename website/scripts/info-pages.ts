@@ -8,6 +8,7 @@ import {
   htmlLang,
   siteURL,
   routePath,
+  languagePreference,
   type SitePage,
   type Language
 } from '../src/site/routes'
@@ -72,8 +73,11 @@ function render(
     .join('')
   const block = (title: string, body: string) =>
     `<h3>${msg(title)}</h3><p>${msg(body)}</p>`
+  const alternate = lang === 'en' ? 'zh' : 'en'
+  const languageLink = (id: SitePage) =>
+    `<a class="language-link" href="./${routePath(alternate, id)}" hreflang="${htmlLang[alternate]}" lang="${htmlLang[alternate]}"><span aria-hidden="true"></span>${msg('switch_language')}</a>`
   const markup = {
-    entry: `<a id="info-entry" href="${href('about')}" aria-haspopup="dialog">${msg('tab_about')}</a>`,
+    entry: `${languageLink('home')}<a id="info-entry" href="${href('about')}" aria-haspopup="dialog">${msg('tab_about')}</a>`,
     dialog: `<dialog id="info" aria-labelledby="info-heading-about">
       <header><div class="info-tabs">${tabs}</div><a id="info-close" href="${href('home')}" ${metadata('home')}><span aria-hidden="true">×</span><span class="visually-hidden">${msg('close')}</span></a></header>
       <div class="info-body">
@@ -81,6 +85,7 @@ function render(
         <article data-content="support"><h1 id="info-heading-support">${msg('contact')}</h1><p>${msg('email_intro')}</p><a class="info-mail" href="mailto:${escape(email)}">${escape(email)}</a><h2>${msg('faq')}</h2>${block('q_saver', 'a_saver')}${block('q_camera', 'a_camera')}</article>
         <article data-content="privacy"><h1 id="info-heading-privacy">${msg('privacy_title')}</h1>${block('camera_title', 'camera_body')}${block('presets_title', 'presets_body')}${block('email_title', 'email_body')}</article>
       </div>
+      <footer>${languageLink(page)}</footer>
     </dialog>`
   }
   const depth = Number(!!prefix) + Number(page !== 'home')
@@ -93,7 +98,7 @@ function render(
     .join('')
   const canonical = siteURL(lang, page)
   const links = siteLinks(dmg)
-  const route = `<script>(()=>{const u=new URL(location.href),q=u.searchParams.get('lang'),fixed=${JSON.stringify(prefix)};if(fixed&&q!=='en'&&q!=='zh')return;const lang=q==='en'||q==='zh'?q:(${selectLanguage.toString()})('',navigator.languages);u.pathname=new URL(lang+'/' + ${JSON.stringify(routePath('', page))}, document.baseURI).pathname;u.searchParams.delete('lang');location.replace(u.href)})()</script>`
+  const route = `<script>(()=>{const u=new URL(location.href),q=u.searchParams.get('lang'),fixed=${JSON.stringify(prefix)};if(fixed&&q!=='en'&&q!=='zh')return;let saved;try{saved=localStorage.getItem(${JSON.stringify(languagePreference)})}catch{}const lang=q==='en'||q==='zh'?q:saved==='en'||saved==='zh'?saved:(${selectLanguage.toString()})('',navigator.languages);u.pathname=new URL(lang+'/' + ${JSON.stringify(routePath('', page))}, document.baseURI).pathname;u.searchParams.delete('lang');location.replace(u.href)})()</script>`
   const active = page === 'home' ? 'about' : page
   const dialog = markup.dialog
     .replace(

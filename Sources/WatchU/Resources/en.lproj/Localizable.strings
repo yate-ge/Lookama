@@ -452,6 +452,7 @@
 "website.seo.support_description" = "Set up the Lookama screen saver on your Mac, check camera permissions, or contact support for help.";
 "website.seo.privacy_title" = "Lookama Privacy Policy | Camera and Local Data";
 "website.seo.privacy_description" = "Learn how Lookama processes camera frames on your device, stores your presets and settings, and handles email sent to support.";
+"website.info.switch_language" = "中文";
 "website.info.tab_about" = "About";
 "website.info.tab_support" = "Support";
 "website.info.tab_privacy" = "Privacy Policy";

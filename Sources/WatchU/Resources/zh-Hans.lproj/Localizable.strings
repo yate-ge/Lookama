@@ -452,6 +452,7 @@
 "website.seo.support_description" = "了解怎样在 Mac 上安装和启用 Lookama 屏保、检查摄像头互动设置和权限，以及如何联系支持。";
 "website.seo.privacy_title" = "Lookama 隐私政策｜摄像头与本机数据";
 "website.seo.privacy_description" = "了解 Lookama 如何在设备上处理摄像头画面、保存形象与设置，以及如何使用你主动发给支持团队的邮件。";
+"website.info.switch_language" = "English";
 "website.info.tab_about" = "关于";
 "website.info.tab_support" = "支持";
 "website.info.tab_privacy" = "隐私政策";

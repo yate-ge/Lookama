@@ -1,8 +1,8 @@
 import './info.css'
 
-import { pages, siteURL, type Page } from './routes'
+import { pages, siteURL, routePath, languagePreference, type Page } from './routes'
 
-export function bindInfo(onChange: (open: boolean) => void) {
+export function bindInfo(onChange: (open: boolean) => void, stageNumber: () => number) {
   const dialog = document.querySelector<HTMLDialogElement>('#info')!
   const entry = document.querySelector<HTMLAnchorElement>('#info-entry')!
   const close = document.querySelector<HTMLAnchorElement>('#info-close')!
@@ -13,6 +13,7 @@ export function bindInfo(onChange: (open: boolean) => void) {
   const root = document.querySelector<HTMLBaseElement>('base')!
   root.href = root.href
   const homeURL = new URL(close.href)
+  homeURL.hash = location.hash
   homeURL.search = location.search
   const address = (id: Page) => {
     const url = new URL(id + '/', homeURL)
@@ -41,7 +42,29 @@ export function bindInfo(onChange: (open: boolean) => void) {
         location.pathname.replace(/\/$/, '').replace(/\/index\.html$/, '')
     )
   }
+  const alternate = lang === 'en' ? 'zh' : 'en'
+  const languageLinks = document.querySelectorAll<HTMLAnchorElement>('.language-link')
+  function syncLanguageLinks() {
+    const number = stageNumber()
+    const url = new URL(routePath(alternate, route() ?? 'home'), root.href)
+    url.search = location.search
+    url.searchParams.delete('lang')
+    if (number > 1 || /^#[1-4]$/.test(location.hash)) url.hash = String(number)
+    for (const link of languageLinks) link.href = url.href
+  }
+  for (const link of languageLinks) {
+    for (const event of ['focus', 'pointerdown', 'contextmenu'])
+      link.addEventListener(event, syncLanguageLinks)
+    link.addEventListener('click', (event) => {
+      syncLanguageLinks()
+      if (!normal(event)) return
+      try {
+        localStorage.setItem(languagePreference, alternate)
+      } catch {}
+    })
+  }
   function sync() {
+    syncLanguageLinks()
     const current = route()
     const item = current ? tabs[pages.indexOf(current)] : close
     const id = current ?? 'home'

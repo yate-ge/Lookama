@@ -39,6 +39,12 @@ jobs:
           cache: npm
       - run: npm ci && npm run test:reference
       - run: swift test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install disk image tools
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r scripts/dmg/requirements.txt
       - name: Sign and notarize the disk image
         env:
           MAC_CERTIFICATE_BASE64: ${{ secrets.MAC_CERTIFICATE_BASE64 }}

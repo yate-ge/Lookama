@@ -60,6 +60,12 @@ swift test
 
 将 `scripts/Info.plist` 和 `scripts/ScreenSaver-Info.plist` 的 `CFBundleShortVersionString` 更新为同一个三段版本号并提交。为这个提交创建并推送对应的 `v主版本.次版本.补丁版本` 标签。工作流测试通过后，调用 `scripts/release-mac.sh` 签名、公证并检查 App 和 DMG，再将 DMG 附到该标签的 GitHub Release。缺少凭据或检查失败时不会发布。
 
+本地运行发布脚本前，在 Python 3.13 虚拟环境中安装打包工具。
+
+```sh
+python -m pip install --require-hashes --only-binary=:all: -r scripts/dmg/requirements.txt
+```
+
 ## 仓库里有什么
 
 | 位置 | 内容 |

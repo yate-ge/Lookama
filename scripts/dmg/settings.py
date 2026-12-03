@@ -1,0 +1,9 @@
+files = [defines["app"]]
+symlinks = {"Applications": "/Applications"}
+background = "scripts/dmg/background.png"
+format = "UDZO"
+filesystem = "HFS+"
+window_rect = ((120, 120), (718, 404))
+icon_locations = {"Lookama.app": (243, 250), "Applications": (461, 250)}
+icon_size = 96
+text_size = 13

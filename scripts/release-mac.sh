@@ -27,6 +27,7 @@ if [ "$notarize" = 1 ] && [ -z "$profile" ]; then
     exit 1
 fi
 
+command -v dmgbuild >/dev/null || { printf 'Install scripts/dmg/requirements.txt before building a release.\n' >&2; exit 1; }
 release_dir="$PWD/dist/release"
 WATCHU_DIST_DIR="$release_dir" WATCHU_HARDENED_RUNTIME=1 ./scripts/build-app.sh release
 app="$release_dir/Lookama.app"
@@ -61,10 +62,8 @@ fi
 
 dmg="$release_dir/Lookama-$version-$build.dmg"
 rm -f "$dmg"
-mkdir "$scratch/dmg"
-ditto "$app" "$scratch/dmg/Lookama.app"
-ln -s /Applications "$scratch/dmg/Applications"
-hdiutil create -volname Lookama -srcfolder "$scratch/dmg" -fs HFS+ -format UDZO -ov "$dmg" >/dev/null
+dmgbuild -s scripts/dmg/settings.py -D "app=$app" Lookama "$dmg"
+./scripts/dmg/verify.sh "$dmg"
 codesign --force --sign "$identity" --timestamp "$dmg"
 
 if [ "$notarize" = 1 ]; then

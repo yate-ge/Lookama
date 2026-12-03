@@ -1,7 +1,6 @@
 import './info.css'
 
-const pages = ['about', 'support', 'privacy'] as const
-type Page = (typeof pages)[number]
+import { pages, siteURL, type Page } from './routes'
 
 export function bindInfo(onChange: (open: boolean) => void) {
   const dialog = document.querySelector<HTMLDialogElement>('#info')!
@@ -11,15 +10,12 @@ export function bindInfo(onChange: (open: boolean) => void) {
   const tabs = Array.from(
     dialog.querySelectorAll<HTMLAnchorElement>('.info-tabs a')
   )
-  const base = new URL('./', document.baseURI)
-  const tag =
-    document.querySelector('base') ??
-    document.head.appendChild(document.createElement('base'))
-  tag.href = base.href
-  const homeURL = new URL(base)
+  const root = document.querySelector<HTMLBaseElement>('base')!
+  root.href = root.href
+  const homeURL = new URL(close.href)
   homeURL.search = location.search
   const address = (id: Page) => {
-    const url = new URL(id + '/', base)
+    const url = new URL(id + '/', homeURL)
     url.search = location.search
     return url
   }
@@ -28,6 +24,16 @@ export function bindInfo(onChange: (open: boolean) => void) {
   tabs.forEach((a, i) => {
     a.href = address(pages[i]).href
   })
+  const articles = new Map<string, HTMLElement>()
+  for (const node of body.children) {
+    const article =
+      node instanceof HTMLTemplateElement
+        ? node.content.firstElementChild
+        : node
+    if (article instanceof HTMLElement)
+      articles.set(article.dataset.content!, article)
+  }
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'zh'
   function route() {
     return pages.find(
       (p) =>
@@ -37,11 +43,28 @@ export function bindInfo(onChange: (open: boolean) => void) {
   }
   function sync() {
     const current = route()
+    const item = current ? tabs[pages.indexOf(current)] : close
+    const id = current ?? 'home'
+    document.title = item.dataset.title!
+    document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]'
+    )!.content = item.dataset.description!
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href =
+      siteURL(lang, id)
+    for (const link of document.querySelectorAll<HTMLLinkElement>(
+      'link[hreflang]'
+    ))
+      link.href = siteURL(
+        link.hreflang === 'en' ? 'en' : link.hreflang === 'zh-Hans' ? 'zh' : '',
+        id
+      )
+    const article = articles.get(current ?? 'about')!
+    if (body.children.length !== 1 || body.firstElementChild !== article)
+      body.replaceChildren(article)
     if (!current) {
       if (dialog.open) {
         dialog.close()
         document.documentElement.classList.remove('info-open')
-        document.title = 'Lookama'
         entry.focus({ preventScroll: true })
         onChange(false)
       }
@@ -61,7 +84,6 @@ export function bindInfo(onChange: (open: boolean) => void) {
       dialog.showModal()
       onChange(true)
     }
-    document.title = selected.innerText + ' · Lookama'
     selected.focus({ preventScroll: true })
     body.scrollTop = 0
   }

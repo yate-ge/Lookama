@@ -3,8 +3,16 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import {
+  htmlLang,
+  languages,
+  pages,
+  routePath,
+  siteURL
+} from '../src/site/routes'
+import { siteLinks } from '../src/links'
 
-for (const id of ['about', 'support', 'privacy']) {
+for (const id of pages) {
   const html = await readFile('dist/' + id + '/index.html', 'utf8')
   assert.ok(html.includes('id="info" open data-page="' + id + '"'))
 }
@@ -25,6 +33,81 @@ try {
       ].find(existsSync)
   })
   try {
+    const sitemap = await readFile('dist/sitemap.xml', 'utf8')
+    const robots = await readFile('dist/robots.txt', 'utf8')
+    assert.match(robots, /Sitemap: https:\/\/lookama\.yate\.fun\/sitemap.xml/)
+    const expectedURLs = languages.flatMap((lang) =>
+      (['home', ...pages] as const).map((id) => siteURL(lang, id))
+    )
+    assert.deepEqual(
+      Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1]).sort(),
+      expectedURLs.sort()
+    )
+    for (const lang of languages) {
+      const page = await browser.newPage({
+        javaScriptEnabled: false,
+        locale: lang === 'en' ? 'zh-CN' : 'en-US'
+      })
+      const titles = new Set(),
+        descriptions = new Set()
+      for (const id of ['home', ...pages] as const) {
+        const response = await page.goto(origin + routePath(lang, id))
+        assert.equal(response?.status(), 200)
+        assert.equal(
+          await page.locator('html').getAttribute('lang'),
+          htmlLang[lang]
+        )
+        assert.equal(
+          await page.locator('link[rel=canonical]').getAttribute('href'),
+          siteURL(lang, id)
+        )
+        for (const l of languages)
+          assert.equal(
+            await page
+              .locator('link[hreflang="' + htmlLang[l] + '"]')
+              .getAttribute('href'),
+            siteURL(l, id)
+          )
+        assert.equal(
+          await page.locator('link[hreflang="x-default"]').getAttribute('href'),
+          siteURL('', id)
+        )
+        const title = await page.title()
+        const description = await page
+          .locator('meta[name=description]')
+          .getAttribute('content')
+        assert.ok(title.includes('Lookama') && description)
+        titles.add(title)
+        descriptions.add(description)
+        assert.equal(await page.locator('article').count(), 1)
+        if (id !== 'home')
+          assert.ok(
+            await page.locator('[data-content="' + id + '"]').isVisible()
+          )
+        const mac = await page.locator('#mac').getAttribute('href')
+        assert.ok(mac === siteLinks(true).mac || mac === siteLinks(false).mac)
+        assert.equal(
+          await page.locator('#github').getAttribute('href'),
+          siteLinks(false).github
+        )
+        assert.equal(await page.locator('#store').getAttribute('href'), null)
+      }
+      assert.equal(titles.size, 4)
+      assert.equal(descriptions.size, 4)
+      await page.close()
+      const legacy = await browser.newPage({
+        locale: lang === 'zh' ? 'zh-TW' : 'en-US'
+      })
+      await legacy.goto(origin + 'support/?ref=help#3')
+      await legacy.waitForURL(origin + lang + '/support/?ref=help#3')
+      await legacy.goto(
+        origin + lang + '/?lang=' + (lang === 'zh' ? 'en' : 'zh') + '&ref=old#2'
+      )
+      await legacy.waitForURL(
+        origin + (lang === 'zh' ? 'en' : 'zh') + '/?ref=old#2'
+      )
+      await legacy.close()
+    }
     await mkdir('.shots/info', { recursive: true })
     for (const [width, height, phone] of [
       [1440, 900, false],
@@ -48,7 +131,8 @@ try {
         })
         const dialog = page.locator('#info')
         const query = '?lang=' + lang
-        const home = origin + query + '#3'
+        const localeHome = origin + lang + '/'
+        const home = localeHome + '#3'
         await page.addInitScript(() => {
           const orig = window.requestAnimationFrame.bind(window)
           window.requestAnimationFrame = (cb) =>
@@ -59,7 +143,8 @@ try {
               cb(t)
             })
         })
-        await page.goto(home)
+        await page.goto(origin + query + '#3')
+        await page.waitForURL(home)
         await page.waitForSelector('nav button:nth-child(3)[aria-current]')
         const entry = page.locator('#info-entry')
         assert.equal(await entry.innerText(), lang === 'zh' ? '关于' : 'About')
@@ -68,9 +153,11 @@ try {
         await page.waitForSelector('#info:modal[data-page=about]')
         const geometry = async () =>
           Promise.all(
-            [dialog, dialog.locator('header'), dialog.locator('#info-close')].map(
-              (element) => element.boundingBox()
-            )
+            [
+              dialog,
+              dialog.locator('header'),
+              dialog.locator('#info-close')
+            ].map((element) => element.boundingBox())
           )
         const initial = await geometry()
         assert.equal(
@@ -81,12 +168,16 @@ try {
           await dialog.locator('a[data-page=' + id + ']').click()
           assert.equal(
             new URL(page.url()).pathname,
-            new URL(id + '/', origin).pathname
+            new URL(id + '/', localeHome).pathname
           )
           assert.equal(await dialog.locator('article:visible').count(), 1)
           assert.equal(
+            await page.locator('link[rel=canonical]').getAttribute('href'),
+            siteURL(lang as 'en' | 'zh', id as (typeof pages)[number])
+          )
+          assert.equal(
             await page.title(),
-            (await dialog.locator('a[aria-current]').innerText()) + ' · Lookama'
+            await dialog.locator('a[aria-current]').getAttribute('data-title')
           )
           if (id === 'about')
             assert.ok(
@@ -116,16 +207,20 @@ try {
             )
           }
           if (id === 'privacy' && height <= 480) {
-            const scroll = await dialog.locator('.info-body').evaluate((body) => {
-              const range = body.scrollHeight - body.clientHeight
-              body.scrollTop = body.scrollHeight
-              const article = body.querySelector('[data-content="privacy"]')!
-              return {
-                range,
-                position: body.scrollTop,
-                endVisible: article.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 1
-              }
-            })
+            const scroll = await dialog
+              .locator('.info-body')
+              .evaluate((body) => {
+                const range = body.scrollHeight - body.clientHeight
+                body.scrollTop = body.scrollHeight
+                const article = body.querySelector('[data-content="privacy"]')!
+                return {
+                  range,
+                  position: body.scrollTop,
+                  endVisible:
+                    article.getBoundingClientRect().bottom <=
+                    body.getBoundingClientRect().bottom + 1
+                }
+              })
             if (width === 1280 && lang === 'en') assert.ok(scroll.range > 0)
             assert.ok(Math.abs(scroll.position - scroll.range) <= 1)
             assert.ok(scroll.endVisible)
@@ -167,7 +262,7 @@ try {
           await page.reload()
           await page.waitForSelector('#info:modal[data-page=' + id + ']')
           await dialog.locator('#info-close').click()
-          assert.equal(page.url(), origin + query)
+          assert.equal(page.url(), localeHome)
           await page.waitForSelector('#info:not([open])', { state: 'attached' })
         }
         assert.deepEqual(errors, [])

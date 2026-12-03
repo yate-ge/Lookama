@@ -444,6 +444,14 @@
 "settings.erase.confirm" = "清空";
 "settings.erase.failed" = "无法清空数据：%@";
 
+"website.seo.home_title" = "Lookama｜Mac 互动屏保与数字宠物";
+"website.seo.home_description" = "让数字宠物住进 Mac 屏保。它会跟着鼠标看，点一下就有回应。在 iPhone 或 iPad 上，打开时间显示，就能把它放在桌边当作桌面时钟。";
+"website.seo.about_title" = "关于 Lookama｜屏幕里的互动宠物";
+"website.seo.about_description" = "认识 Lookama 里的互动宠物。它能跟随鼠标或手指，在 Mac 上作为桌面屏保运行，也能在 iPhone 和 iPad 上常亮陪伴。";
+"website.seo.support_title" = "Lookama 使用支持｜Mac 屏保设置与摄像头互动";
+"website.seo.support_description" = "了解怎样在 Mac 上安装和启用 Lookama 屏保、检查摄像头互动设置和权限，以及如何联系支持。";
+"website.seo.privacy_title" = "Lookama 隐私政策｜摄像头与本机数据";
+"website.seo.privacy_description" = "了解 Lookama 如何在设备上处理摄像头画面、保存形象与设置，以及如何使用你主动发给支持团队的邮件。";
 "website.info.tab_about" = "关于";
 "website.info.tab_support" = "支持";
 "website.info.tab_privacy" = "隐私政策";

@@ -2,7 +2,10 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['website/**', '.github/workflows/pages.yml']
+    paths:
+      - 'website/**'
+      - 'Sources/WatchU/Resources/*.lproj/Localizable.strings'
+      - '.github/workflows/pages.yml'
   workflow_run:
     workflows: ['Release macOS DMG']
     types: [completed]

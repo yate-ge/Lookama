@@ -1,5 +1,5 @@
 import { pt, type Point } from '../engine/math'
-import { links } from '../links'
+import { siteLinks } from '../links'
 import type { Pages } from './scroll'
 import type { Cast } from './input'
 
@@ -50,7 +50,9 @@ export function bindNavigation(
     cast.setJoy(hoveredAt ?? (target ? centre(target) : undefined), now())
     if (target) activity()
   }
-  for (const [id, url] of Object.entries(links)) {
+  for (const [id, url] of Object.entries(
+    siteLinks(import.meta.env.VITE_MAC_DMG_AVAILABLE === 'true')
+  )) {
     const a = document.querySelector<HTMLAnchorElement>('#' + id)!
     if (url) {
       a.href = url

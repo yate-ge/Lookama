@@ -10,9 +10,9 @@ npm test
 npm run test:panels
 ```
 
-面板浏览器测试需要本机 Chromium 或 Chrome，可用 `CHROME_PATH` 指定。构建会为 `about/`、`support/`、`privacy/` 分别生成静态页面。
+面板浏览器测试需要本机 Chromium 或 Chrome，可用 `CHROME_PATH` 指定。构建为 `/en/` 和 `/zh/` 各生成首页、关于、支持、隐私政策四个静态页面，并输出站点地图和 robots.txt。
 
-推送到 `main` 后，GitHub Pages 自动发布 `dist/`。地址后加 `?lang=zh` 或 `?lang=en` 可以指定语言。下载和 GitHub 地址在 `src/links.ts`。
+推送到 `main` 后，GitHub Pages 自动发布 `dist/`。原网址按浏览器语言打开，兼容 `?lang=zh` 和 `?lang=en`，保留其他参数和演示页位置。下载和 GitHub 地址在 `src/links.ts`。
 
 `npm run test:reference` 需要 `tests/fixtures/` 里的参考图，仓库里不包含。
 

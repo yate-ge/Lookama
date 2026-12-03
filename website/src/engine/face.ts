@@ -52,5 +52,5 @@ export function paintSprite(
     else ctx.stroke(p)
   }
   ctx.restore()
-  if (s.accessory === 'glasses') paintAccessory(ctx, s, f)
+  if (s.accessory && s.accessory !== 'bowTie') paintAccessory(ctx, s, f)
 }

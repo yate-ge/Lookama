@@ -3,7 +3,7 @@ import type { Sprite, SpriteFrame } from './sprite'
 
 type Accessory = NonNullable<Sprite['accessory']>
 type Tone = 'back' | 'front' | 'glass' | 'glint' | 'cloth' | 'fold' | 'band'
-type Layer = { tone: Tone; loops: Point[][]; evenOdd?: boolean }
+type Layer = { tone: Tone; loops: Point[][] }
 interface Geometry {
   layers: Layer[]
   outline: Point[][]
@@ -90,18 +90,62 @@ function bowTie(f: SpriteFrame): Geometry {
   return { layers, outline, alpha: 1 }
 }
 
-function glasses(f: SpriteFrame): Geometry {
+function roundLens(d: number) {
+  return Array.from({ length: 56 }, (_, i) => {
+    const angle = (i * 2 * Math.PI) / 56
+    return pt((d / 2) * Math.cos(angle), (d / 2) * Math.sin(angle))
+  })
+}
+
+function shadeLens(width: number, height: number, inset: number) {
+  const w = width / 2 - inset,
+    h = height / 2 - inset,
+    top = Math.max(1, Math.min(width, height) * 0.2 - inset),
+    bottom = Math.max(1, Math.min(width, height) * 0.46 - inset)
+  const points: Point[] = []
+  function corner(
+    x: number,
+    y: number,
+    sx: number,
+    sy: number,
+    radius: number,
+    reverse = false
+  ) {
+    for (let i = 0; i <= 6; i++) {
+      const t = reverse ? 1 - i / 6 : i / 6
+      points.push(pt(x + sx * radius * (1 - t) ** 2, y + sy * radius * t ** 2))
+    }
+  }
+  corner(w, -h, -1, 1, top)
+  corner(w, h, -1, -1, bottom, true)
+  corner(-w, h, 1, -1, bottom)
+  corner(-w, -h, 1, 1, top, true)
+  return points
+}
+
+function glasses(kind: Exclude<Accessory, 'bowTie'>, f: SpriteFrame): Geometry {
   const [left, right] = f.centres,
-    { frame: m, normal } = f.face
+    { frame: m, normal } = f.face,
+    { width: room, height } = f.lensSize
   const gap =
     Math.hypot(right.x - left.x, right.y - left.y) /
     Math.max(0.2, Math.hypot(m.a, m.b))
-  const w = Math.max(8, Math.min(18.6 + 18 * 0.9, gap - 4)),
-    h = 41.2 + 14 * 0.9
-  const r = Math.min(0.36 * w, 0.3 * h),
-    rim = Math.min(5.5, 0.14 * h)
-  const outer = roundedBox(w, h, r, 4),
-    inner = roundedBox(w - 2 * rim, h - 2 * rim, Math.max(1, r - rim), 4)
+  const dark = kind === 'sunglasses',
+    full = Math.min(height, Math.max(room, height * 0.88)),
+    diameter = Math.min(full, Math.max(gap - 3, Math.min(full, room + 4))),
+    spread = dark ? 0 : Math.max(0, (diameter + 3 - gap) / 2),
+    width = Math.max(8, Math.min(room, gap - 4)),
+    w = dark
+      ? Math.min(Math.max(width * 1.12, height * 0.8), gap - 3)
+      : diameter,
+    h = dark ? height * 0.8 : diameter,
+    rim = Math.min(5.5, height * 0.14, Math.min(w, h) * (dark ? 0.1 : 0.095)),
+    bridgeY = dark ? -h * 0.31 : -3,
+    bridgeWeight = dark ? 3.4 : rim / 2
+  const lens = (inset: number) =>
+    dark ? shadeLens(w, h, inset) : roundLens(diameter - 2 * inset)
+  const outer = lens(0),
+    inner = lens(rim)
   const glint = roundedBox(w / 4, 3.2, 1.6, 2).map(({ x, y }) =>
     pt(
       x * Math.cos(-0.42) - y * Math.sin(-0.42) - w * 0.15,
@@ -113,14 +157,20 @@ function glasses(f: SpriteFrame): Geometry {
   for (const lift of [2, 6]) {
     const place = (lens: number, p: Point) =>
       pt(
-        f.centres[lens].x + p.x * m.a + p.y * m.c + normal[0] * lift,
-        f.centres[lens].y + p.x * m.b + p.y * m.d + normal[1] * lift
+        f.centres[lens].x +
+          (p.x + (lens ? spread : -spread)) * m.a +
+          p.y * m.c +
+          normal[0] * lift,
+        f.centres[lens].y +
+          (p.x + (lens ? spread : -spread)) * m.b +
+          p.y * m.d +
+          normal[1] * lift
       )
     const loops: Point[][] = []
     for (let lens = 0; lens < 2; lens++) {
       const edge = outer.map((p) => place(lens, p)),
         hole = inner.map((p) => place(lens, p))
-      loops.push(edge, hole)
+      loops.push(edge, [...hole].reverse())
       outline.push(edge)
       if (lift === 6)
         layers.push(
@@ -128,22 +178,22 @@ function glasses(f: SpriteFrame): Geometry {
           { tone: 'glint', loops: [glint.map((p) => place(lens, p))] }
         )
     }
-    const from = place(0, pt(w / 2 - 1.5, -3)),
-      to = place(1, pt(-w / 2 + 1.5, -3))
+    const from = place(0, pt(w / 2 - 1.5, bridgeY)),
+      to = place(1, pt(-w / 2 + 1.5, bridgeY))
     const top: Point[] = [],
       bottom: Point[] = []
     for (let i = 0; i <= 10; i++) {
       const t = i / 10,
-        arch = 20 * t * (1 - t)
+        arch = (dark ? 6 : 20) * t * (1 - t)
       const x = from.x + (to.x - from.x) * t - m.c * arch,
         y = from.y + (to.y - from.y) * t - m.d * arch
-      top.push(pt(x - (m.c * rim) / 2, y - (m.d * rim) / 2))
-      bottom.push(pt(x + (m.c * rim) / 2, y + (m.d * rim) / 2))
+      top.push(pt(x - m.c * bridgeWeight, y - m.d * bridgeWeight))
+      bottom.push(pt(x + m.c * bridgeWeight, y + m.d * bridgeWeight))
     }
     const bridge = top.concat(bottom.reverse())
     loops.push(bridge)
     outline.push(bridge)
-    layers.push({ tone: lift === 2 ? 'back' : 'front', loops, evenOdd: true })
+    layers.push({ tone: lift === 2 ? 'back' : 'front', loops })
   }
   return { layers, outline, alpha: clamp(normal[2] / 0.12) }
 }
@@ -152,7 +202,7 @@ const cache = new WeakMap<SpriteFrame, Geometry>()
 function geometry(kind: Accessory, f: SpriteFrame) {
   let value = cache.get(f)
   if (!value) {
-    value = kind === 'bowTie' ? bowTie(f) : glasses(f)
+    value = kind === 'bowTie' ? bowTie(f) : glasses(kind, f)
     cache.set(f, value)
   }
   return value
@@ -169,19 +219,14 @@ function luminance(hex: string) {
   )
 }
 function palette(s: Sprite): Record<Tone, string> {
-  let frame =
-    luminance(s.body) > 0.28
-      ? color(s.body, '#000000', 0.58)
-      : color(s.body, '#ffffff', 0.5)
-  if (Math.abs(luminance(frame) - luminance(s.eye)) < 0.18)
-    frame =
-      luminance(frame) < 0.5
-        ? color(s.body, '#ffffff', 0.72)
-        : color(s.body, '#000000', 0.7)
+  const darkGround = luminance(s.body) < 0.1
   return {
-    back: color(frame, '#000000', 0.3),
-    front: frame,
-    glass: s.eye + '29',
+    back: darkGround ? '#29292e' : '#333338',
+    front: darkGround ? '#424247' : '#121214',
+    glass:
+      s.accessory === 'sunglasses'
+        ? color(s.body, '#000000', 0.8) + 'c7'
+        : s.eye + '29',
     glint: '#ffffff80',
     cloth: s.eye,
     fold: color(s.eye, s.body, 0.5),
@@ -207,7 +252,7 @@ export function paintAccessory(
       for (let i = 1; i < loop.length; i++) ctx.lineTo(loop[i].x, loop[i].y)
       ctx.closePath()
     }
-    ctx.fill(layer.evenOdd ? 'evenodd' : 'nonzero')
+    ctx.fill()
   }
   ctx.restore()
 }

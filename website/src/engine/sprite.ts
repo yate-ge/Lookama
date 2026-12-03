@@ -29,7 +29,7 @@ export interface Sprite {
   eyes?: 'dot' | 'single' | 'oval' | 'halfMoon'
   pupils?: boolean
   style?: 'jelly' | 'softGlow' | 'line'
-  accessory?: 'glasses' | 'bowTie'
+  accessory?: 'roundGlasses' | 'sunglasses' | 'bowTie'
 }
 const offsets: Partial<Record<Shape, number[]>> = {
   capsule: [-0.044766, 0.077537],
@@ -318,6 +318,10 @@ function pose(
     eyes,
     face,
     centres,
+    lensSize: {
+      width: (18.6 + 18 * (spec.shape === 'capsule' ? 0.9 : 1)) * spec.eyeSize,
+      height: (41.2 + 14 * (spec.shape === 'capsule' ? 0.9 : 1)) * spec.eyeSize
+    },
     layout,
     bodyFrame,
     extras,

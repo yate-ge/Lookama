@@ -11,14 +11,19 @@ import { sprites } from '../src/site/roster'
 import { pt, matrix } from '../src/engine/math'
 import { compare } from './compare'
 
-const glassTones = {
-  frame: [20, 80, 67, 255],
-  back: [14, 56, 47, 255],
-  tint: [236, 255, 243, 41],
-  reflection: [253, 255, 253, 148],
-  tintOverBack: [50, 88, 78, 255]
-}
-async function glassInterior(actual: Canvas, file: string, box: number[]) {
+const glassTones = (dark: boolean) => ({
+  frame: [18, 18, 20, 255],
+  back: [51, 51, 56, 255],
+  tint: dark ? [12, 29, 47, 199] : [236, 255, 243, 41],
+  reflection: dark ? [148, 156, 164, 227] : [253, 255, 253, 148],
+  tintOverBack: dark ? [20, 34, 49, 255] : [81, 84, 86, 255]
+})
+async function glassInterior(
+  actual: Canvas,
+  file: string,
+  box: number[],
+  dark: boolean
+) {
   const { width: w, height: h } = actual
   const expected = createCanvas(w, h),
     ctx = expected.getContext('2d')
@@ -26,7 +31,7 @@ async function glassInterior(actual: Canvas, file: string, box: number[]) {
   const a = actual.getContext('2d').getImageData(0, 0, w, h).data,
     b = ctx.getImageData(0, 0, w, h).data
   const pixels = new Uint32Array(b.buffer, b.byteOffset, b.byteLength / 4)
-  const counts = Object.entries(glassTones).map(([tone, rgba]) => ({
+  const counts = Object.entries(glassTones(dark)).map(([tone, rgba]) => ({
     tone,
     rgba: new Uint32Array(Uint8Array.from(rgba).buffer)[0],
     samples: 0,
@@ -81,7 +86,7 @@ test('蝴蝶结和眼镜的独立图层在九个视线方向与 Swift 一致', a
   if (exportDir) await mkdir(exportDir, { recursive: true })
   const results = []
   const layers = []
-  for (const id of [4, 11]) {
+  for (const id of [1, 4, 11]) {
     for (const [i, gaze] of gazes.entries()) {
       for (const mood of ['relaxed', 'dizzy', 'sleeping'] as const) {
         const name = 'home_' + id + '_' + mood + '_' + i,
@@ -112,8 +117,12 @@ test('蝴蝶结和眼镜的独立图层在九个视线方向与 Swift 一致', a
           name,
           ...(await compare(canvas, file, undefined, [area]))
         })
-        if (id === 4)
-          layers.push({ name, checks: await glassInterior(canvas, file, area) })
+        if (id !== 11)
+          layers.push({
+            id,
+            name,
+            checks: await glassInterior(canvas, file, area, id === 1)
+          })
       }
     }
   }
@@ -126,21 +135,22 @@ test('蝴蝶结和眼镜的独立图层在九个视线方向与 Swift 一致', a
     join(report, 'glasses-layers.json'),
     JSON.stringify(layers, null, 2) + '\n'
   )
-  for (const tone of Object.keys(glassTones)) {
-    const checks = layers.flatMap((row) =>
-      row.checks.filter((c) => c.tone === tone)
-    )
-    const samples = checks.reduce((n, c) => n + c.samples, 0)
-    assert.ok(samples > 0, tone)
-    for (const row of layers) {
-      const c = row.checks.find((c) => c.tone === tone)!
-      if (c.samples)
-        assert.ok(
-          c.errors / c.samples < 0.03,
-          row.name + ' ' + JSON.stringify(c)
-        )
+  for (const id of [1, 4])
+    for (const tone of Object.keys(glassTones(id === 1))) {
+      const checks = layers
+        .filter((row) => row.id === id)
+        .flatMap((row) => row.checks.filter((c) => c.tone === tone))
+      const samples = checks.reduce((n, c) => n + c.samples, 0)
+      assert.ok(samples > 0, tone)
+      for (const row of layers) {
+        const c = row.checks.find((c) => c.tone === tone)!
+        if (c.samples)
+          assert.ok(
+            c.errors / c.samples < 0.03,
+            row.name + ' ' + JSON.stringify(c)
+          )
+      }
     }
-  }
   assert.equal(
     results.filter((r) => r.fraction >= 0.03).length,
     0,

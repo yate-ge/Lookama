@@ -5,7 +5,8 @@ export async function compare(
   actual: Canvas,
   file: string,
   output?: string,
-  boxes?: number[][]
+  boxes?: number[][],
+  uncoveredEyes?: string
 ) {
   const { width: w, height: h } = actual,
     reference = await loadImage(file)
@@ -16,6 +17,12 @@ export async function compare(
   ctx.drawImage(reference, 0, 0)
   const a = actual.getContext('2d').getImageData(0, 0, w, h).data,
     b = ctx.getImageData(0, 0, w, h).data
+  let uncovered: Uint8ClampedArray | undefined
+  if (uncoveredEyes) {
+    const source = createCanvas(w, h).getContext('2d')
+    source.drawImage(await loadImage(uncoveredEyes), 0, 0)
+    uncovered = source.getImageData(0, 0, w, h).data
+  }
   const diff = createCanvas(w, h),
     dc = diff.getContext('2d'),
     pixels = dc.createImageData(w, h)
@@ -43,6 +50,11 @@ export async function compare(
       const j = i + step
       if (j < 0 || j >= b.length) continue
       if (
+        (uncovered &&
+          delta <= 16 &&
+          [0, 1, 2].some(
+            (c) => Math.abs(uncovered[j + c] - uncovered[i + c]) > 48
+          )) ||
         Math.abs(b[j + 3] - b[i + 3]) > 48 ||
         [0, 1, 2].some(
           (c) => Math.abs((b[j + c] * b[j + 3]) / 255 - b[i + c] * ba) > 48

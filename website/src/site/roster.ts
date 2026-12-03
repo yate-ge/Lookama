@@ -12,6 +12,7 @@ export const sprites: Sprite[] = [
     body: '#3B93F0',
     eye: '#FFFFFF',
     pupils: true,
+    accessory: 'sunglasses',
     eyeSize: 1.4
   },
   {
@@ -32,7 +33,7 @@ export const sprites: Sprite[] = [
     shape: 'capsule',
     body: '#2FBFA0',
     eye: '#ECFFF6',
-    accessory: 'glasses',
+    accessory: 'roundGlasses',
     eyeSize: 1.0
   },
   { shape: 'robot', body: '#7187C9', eye: '#F3F1FF', eyeSize: 1.45 },

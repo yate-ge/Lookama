@@ -78,7 +78,7 @@ try {
           })
           assert.ok(gap >= 10, width + 'px page-dot clearance ' + gap)
           if (lang === 'zh')
-            assert.equal(await tab.locator('#mac').textContent(), '下载 Mac 版')
+            assert.equal(await tab.locator('#mac').innerText(), '下载 Mac 版')
         }
         await tab.close()
       }

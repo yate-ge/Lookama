@@ -36,9 +36,13 @@ test('Swift face regions across directions, expression entry, blinks and recover
   }
   const file = (name: string) =>
     join(name.startsWith('x_') ? join(fixtures, 'expr') : matrix, name + '.png')
+  const uncovered = (name: string) =>
+    rows[name].id === 'home_1'
+      ? join(fixtures, 'uncovered', name + '.png')
+      : undefined
   const results = []
   for (const [name, row] of Object.entries(rows)) {
-    if (row.id === 'home_4' || row.id === 'home_11') {
+    if (['home_1', 'home_4', 'home_11'].includes(row.id)) {
       assert.ok(row.accessoryBox, name + ' missing native accessory bounds')
       assert.ok(
         row.boxes.some((box) => box.every((v, i) => v === row.accessoryBox![i]))
@@ -49,7 +53,13 @@ test('Swift face regions across directions, expression entry, blinks and recover
       await writeFile(join(emit, name + '.png'), actual.toBuffer('image/png'))
     results.push({
       name,
-      ...(await compare(actual, file(name), undefined, row.boxes))
+      ...(await compare(
+        actual,
+        file(name),
+        undefined,
+        row.boxes,
+        uncovered(name)
+      ))
     })
   }
   assert.equal(results.filter((r) => r.name.startsWith('x_')).length, 896)
@@ -68,7 +78,8 @@ test('Swift face regions across directions, expression entry, blinks and recover
       frame(rows[name]),
       file(name),
       join(dir, name + '.png'),
-      rows[name].boxes
+      rows[name].boxes,
+      uncovered(name)
     )
   const bad = results.filter((r) => r.fraction >= 0.03)
   assert.equal(

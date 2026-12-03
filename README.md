@@ -4,7 +4,7 @@
 
 Lookama 是一个有生命感的屏幕伙伴，提供 Mac、iPhone 与 iPad 端。屏幕里的形象会静静观察你，并与你互动。
 
-[![Lookama · 精灵、眼睛和玩偶（访问官网）](assets/homepage.png)](https://lookama.yate.fun/)
+[![Lookama（访问官网）](assets/homepage.png)](https://lookama.yate.fun/)
 
 [官网](https://lookama.yate.fun/) · [下载 Mac 版](https://github.com/yate-ge/Lookama/releases/latest) · App Store（iPhone 与 iPad）
 
@@ -14,6 +14,12 @@ Lookama 是一个有生命感的屏幕伙伴，提供 Mac、iPhone 与 iPad 端�
 它通过屏幕交互、桌面震动（iPhone 与 iPad）与可选的摄像头感知你，用视线和不同的表情回应，例如跟着光标或手指移动视线、反复打扰时生气避开，或是在长时间没有动静后渐渐犯困入睡等。包括摄像头画面在内，所有感知数据仅在本机处理，不保存也不上传。
 
 你可以在精灵、眼睛和玩偶三种形象间切换，自由搭配与设计形象。Mac 端可以作为 macOS 系统屏保运行，也支持时间显示，可以作为桌面时钟使用。
+
+<p align="center">
+  <a href="assets/sprite.png"><img src="assets/sprite.png" width="32%" alt="蓝色精灵与时钟"></a>
+  <a href="assets/donut.png"><img src="assets/donut.png" width="32%" alt="甜甜圈"></a>
+  <a href="assets/figure.png"><img src="assets/figure.png" width="32%" alt="黄色玩偶与时钟"></a>
+</p>
 
 ## 各平台
 

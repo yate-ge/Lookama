@@ -3,7 +3,29 @@ import XCTest
 
 final class TypePreviewTests: XCTestCase {
     private func routine(_ type: AvatarType) -> TypePreviewRoutine {
-        TypePreviewRoutine(type, rest: NativeBloubFrame.restGaze(at: AvatarManifest.starter(type).position ?? .center, type: type))
+        TypePreviewRoutine(type, rest: NativeBloubFrame.restGaze(at: TypeCardSample.newPreset(type).placement.position, type: type))
+    }
+
+    func testNewPresetCardsUseTheOriginalCharacterWithCardSpecificFraming() throws {
+        let cases: [(AvatarType, String?, AvatarPlacement)] = [
+            (.sprite, "pudding", .init(scale: 0.86, position: .init(x: 0, y: -0.12))),
+            (.twoEyes, "donut", .init(scale: 1.38, position: .init(x: 0, y: -0.06))),
+            (.bust, nil, .init(scale: 1.13, position: .init(x: 0.14, y: 0.03)))
+        ]
+        for (type, id, placement) in cases {
+            var expected = AvatarManifest.starter(type)
+            if let id { expected = try XCTUnwrap(AvatarManifest.builtIn.first { $0.id == id }) }
+            expected.time = nil
+            let sample = TypeCardSample.newPreset(type)
+            XCTAssertEqual(sample.manifest, expected)
+            XCTAssertEqual(sample.placement, placement)
+            let editor = TypeCardSample.editor(type)
+            XCTAssertEqual(editor.manifest, AvatarManifest.starter(type))
+            XCTAssertEqual(editor.placement, .init(scale: 0.62, position: editor.manifest.position ?? .center))
+        }
+        let pudding = TypeCardSample.newPreset(.sprite).manifest
+        XCTAssertEqual([pudding.bodyColor, pudding.eyeColor, pudding.backgroundColor], ["#AC8DE4", "#FAF0FF", "#170E24"])
+        XCTAssertTrue(AvatarManifest.builtIn.first { $0.id == "donut" }?.time?.isEnabled == true)
     }
 
     func testEachLoopStartsAndEndsAtRest() {

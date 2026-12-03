@@ -1,5 +1,33 @@
 import SwiftUI
 
+struct TypeCardSample {
+    let manifest: AvatarManifest
+    let placement: AvatarPlacement
+
+    static func editor(_ type: AvatarType) -> Self {
+        let manifest = AvatarManifest.starter(type)
+        return Self(manifest: manifest, placement: AvatarPlacement(scale: 0.62, position: manifest.position ?? .center))
+    }
+
+    static func newPreset(_ type: AvatarType) -> Self {
+        let placement: AvatarPlacement
+        var manifest: AvatarManifest
+        switch type {
+        case .sprite:
+            manifest = AvatarManifest.builtIn.first { $0.id == "pudding" } ?? .starter(type)
+            placement = AvatarPlacement(scale: 0.86, position: AvatarPosition(x: 0, y: -0.12))
+        case .twoEyes:
+            manifest = AvatarManifest.builtIn.first { $0.id == "donut" } ?? .starter(type)
+            placement = AvatarPlacement(scale: 1.38, position: AvatarPosition(x: 0, y: -0.06))
+        case .bust:
+            manifest = .starter(type)
+            placement = AvatarPlacement(scale: 1.13, position: AvatarPosition(x: 0.14, y: 0.03))
+        }
+        manifest.time = nil
+        return Self(manifest: manifest, placement: placement)
+    }
+}
+
 struct TypePreviewRoutine {
     struct Beat: Equatable {
         var at: Double

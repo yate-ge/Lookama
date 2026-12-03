@@ -1,17 +1,39 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Canvas, Path2D, PathOp, createCanvas } from '@napi-rs/canvas'
-import { layout, travel } from '../src/site/layout'
+import { backdrop, layout, travel } from '../src/site/layout'
 import { titlePose } from '../src/site/title'
 import { Scene } from '../src/site/scene'
 import { Cast } from '../src/site/input'
 import { sprites } from '../src/site/roster'
 import { sprite } from '../src/engine/sprite'
 import { relaxed } from '../src/engine/motion'
-import { pt, tau } from '../src/engine/math'
+import { apply, pt, tau } from '../src/engine/math'
 import glyphs from '../src/site/letter-contours.json'
 
 Object.assign(globalThis, { Path2D, OffscreenCanvas: Canvas })
+
+test('桌面和手机眼睛页画出甜甜圈的米色背景和莓红眼圈', () => {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const ctx = createCanvas(w, h).getContext('2d')
+    ctx.fillStyle = backdrop(2)
+    ctx.fillRect(0, 0, w, h)
+    const cast = new Cast()
+    cast.frame()
+    const eyes = new Scene(ctx as unknown as CanvasRenderingContext2D, cast)
+      .draw(layout(w, h), 2, 8.2, 0, true)
+    const pixel = (x: number, y: number) =>
+      Array.from(ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data)
+    assert.deepEqual(pixel(0, 0), [237, 226, 208, 255])
+    assert.equal(eyes.length, 2)
+    for (const eye of eyes) {
+      const rim = apply(eye.frame, 0.7, 0)
+      const pupil = apply(eye.frame, eye.pupil.x, eye.pupil.y)
+      assert.deepEqual(pixel(rim.x, rim.y), [240, 65, 103, 255])
+      assert.notDeepEqual(pixel(pupil.x, pupil.y), pixel(rim.x, rim.y))
+    }
+  }
+})
 
 test('十种窗口尺寸下，静止页的眼睛与标题字形保持分离', () => {
   const ctx = createCanvas(1, 1).getContext(

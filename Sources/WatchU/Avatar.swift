@@ -338,7 +338,7 @@ struct AvatarManifest: Codable, Equatable {
                                 aspectRatio: ratio)
         }
         let wide = 16.0 / 9, tablet = 1.45, phone = 2.17, tabletUp = 0.7, wideUp = 9.0 / 16, phoneUp = 0.46
-        var pudding = scheme("pudding", "Pudding", .sprite, body: "#F1C500", eyes: "#000000", background: "#071A17",
+        var pudding = scheme("pudding", "Pudding", .sprite, body: "#AC8DE4", eyes: "#FAF0FF", background: "#170E24",
                              glow: AvatarGlow(isEnabled: true, size: 1.817, brightness: 0.35), [
             at(wide, 1.570, 0.0551, 1.6128), at(tabletUp, 1.42, 0.06, 1.35),
             at(wideUp, 1.45, 0.06, 1.3), at(phoneUp, 1.45, 0.06, 1.25)])

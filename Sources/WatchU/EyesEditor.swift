@@ -361,8 +361,7 @@ struct AvatarTypeCard: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: isCompact ? 12 : 18, style: .continuous)
-        let manifest = AvatarManifest.starter(type)
-        let placement = AvatarPlacement(scale: 0.62, position: manifest.position ?? .center)
+        let sample = performs ? TypeCardSample.newPreset(type) : .editor(type)
         let name = language.text(type.nameKey)
         Button {
             picks += 1
@@ -371,14 +370,14 @@ struct AvatarTypeCard: View {
             VStack(alignment: .leading, spacing: isCompact ? 6 : 10) {
                 Group {
                     if performs, !reduceMotion {
-                        TypePreview(type: type, manifest: manifest, placement: placement, picks: picks)
+                        TypePreview(type: type, manifest: sample.manifest, placement: sample.placement, picks: picks)
                     } else {
-                        SchemeSnapshot(manifest: manifest, placement: placement, showsTime: false)
+                        SchemeSnapshot(manifest: sample.manifest, placement: sample.placement, showsTime: false)
                     }
                 }
                     .frame(height: imageHeight)
                     .frame(maxWidth: .infinity)
-                    .background(Color.black)
+                    .background(Color(avatarHex: sample.manifest.backgroundColor))
                     .clipShape(RoundedRectangle(cornerRadius: isCompact ? 8 : 12, style: .continuous))
                 HStack(spacing: 4) {
                     Text(name)

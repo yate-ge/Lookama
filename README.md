@@ -15,12 +15,10 @@ Lookama 是一只会回望你的数字宠物，支持 Mac、iPhone 和 iPad。
 
 移动鼠标或滑动手指，它的眼睛会一路跟着你。点一下，它会眯起眼睛；一直逗它，它也会不耐烦。打开摄像头互动后，你来到屏幕前，它会抬眼看你。
 
-![蓝莓跟随鼠标，被点按时冒出爱心，随后露出不耐烦的表情，又抬眼看过来](assets/gaze-demo.gif)
-
 <p align="center">
-  <a href="assets/sprite.png"><img src="assets/sprite-preview.svg" width="32%" alt="蓝色精灵与时钟"></a>
-  <a href="assets/donut.png"><img src="assets/donut-preview.svg" width="32%" alt="甜甜圈"></a>
-  <a href="assets/figure.png"><img src="assets/figure-preview.svg" width="32%" alt="黄色玩偶与时钟"></a>
+  <a href="assets/sprite.webp"><img src="assets/sprite.webp" width="32%" alt="蓝莓跟着鼠标看，被点按后眯起眼睛，冒出爱心"></a>
+  <a href="assets/donut.webp"><img src="assets/donut.webp" width="32%" alt="甜甜圈被连续点按，先冒爱心，然后厌烦、生气"></a>
+  <a href="assets/figure.webp"><img src="assets/figure.webp" width="32%" alt="芒果先看鼠标，有人来到屏幕前时睁大眼睛看过去"></a>
 </p>
 
 ## 各平台

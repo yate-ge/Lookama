@@ -15,12 +15,10 @@ Lookama is a digital pet that looks back at you on Mac, iPhone, and iPad.
 
 Move your pointer or slide your finger across the screen and your pet looks that way. Give it a tap and it squints. Keep teasing it and it gets grumpy. With camera interaction on, it looks up when you come into view.
 
-![Blueberry follows the pointer, responds to taps with hearts, gets grumpy, then looks up](assets/gaze-demo.gif)
-
 <p align="center">
-  <a href="assets/sprite.png"><img src="assets/sprite-preview.svg" width="32%" alt="Blue sprite with clock"></a>
-  <a href="assets/donut.png"><img src="assets/donut-preview.svg" width="32%" alt="Donut"></a>
-  <a href="assets/figure.png"><img src="assets/figure-preview.svg" width="32%" alt="Yellow figure with clock"></a>
+  <a href="assets/sprite.webp"><img src="assets/sprite.webp" width="32%" alt="Blueberry follows the pointer, then squints and shows a heart when tapped"></a>
+  <a href="assets/donut.webp"><img src="assets/donut.webp" width="32%" alt="Donut gets tapped over and over, going from hearts to bored to angry"></a>
+  <a href="assets/figure.webp"><img src="assets/figure.webp" width="32%" alt="Mango watches the pointer, then looks up wide-eyed when someone arrives"></a>
 </p>
 
 ## Platforms

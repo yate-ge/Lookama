@@ -5,6 +5,12 @@ final class AvatarTests: XCTestCase {
     override func setUp() { ShelvedFeatures.areOffered = true }
     override func tearDown() { ShelvedFeatures.areOffered = false }
 
+    func testSpritePreservesSavedTypeIdentifier() throws {
+        let saved = Data("\"\u{67}rok-like\"".utf8)
+        XCTAssertEqual(try JSONDecoder().decode(AvatarType.self, from: saved), .sprite)
+        XCTAssertEqual(try JSONEncoder().encode(AvatarType.sprite), saved)
+    }
+
     @MainActor
     func testCustomizeAndPersistence() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

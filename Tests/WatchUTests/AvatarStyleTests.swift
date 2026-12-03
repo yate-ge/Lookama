@@ -199,6 +199,9 @@ final class AvatarStyleTests: XCTestCase {
     }
 
     func testAStyledBodyIsCheapToDraw() throws {
+        guard ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] != "true" else {
+            throw XCTSkip("Drawing speed is not measured on GitHub.")
+        }
         let body = NativeBloubFrame.atRest(manifest("etoile")).bodyPath
         var scale = CGAffineTransform(scaleX: 8, y: 8)
         let large = try XCTUnwrap(body.copy(using: &scale))

@@ -46,6 +46,20 @@ open dist/Lookama.app
 swift test
 ```
 
+## 发布 Mac 版
+
+发布工作流使用 GitHub Actions 环境 `mac-release`。首次发布前，限制能发布的标签及其创建权限，并在该环境设置以下 secrets。
+
+| Secret | 内容 |
+| --- | --- |
+| `MAC_CERTIFICATE_BASE64` | 含私钥的 Developer ID Application 证书（.p12 文件的 Base64） |
+| `MAC_CERTIFICATE_PASSWORD` | 导出 .p12 时设置的密码 |
+| `MAC_NOTARY_KEY_BASE64` | 用于公证的 App Store Connect 团队 API 私钥（.p8 文件的 Base64） |
+| `MAC_NOTARY_KEY_ID` | 该 API 密钥的 Key ID |
+| `MAC_NOTARY_ISSUER_ID` | 该团队密钥的 Issuer ID |
+
+将 `scripts/Info.plist` 和 `scripts/ScreenSaver-Info.plist` 的 `CFBundleShortVersionString` 更新为同一个三段版本号并提交。为这个提交创建并推送对应的 `v主版本.次版本.补丁版本` 标签。工作流测试通过后，调用 `scripts/release-mac.sh` 签名、公证并检查 App 和 DMG，再将 DMG 附到该标签的 GitHub Release。缺少凭据或检查失败时不会发布。
+
 ## 仓库里有什么
 
 | 位置 | 内容 |

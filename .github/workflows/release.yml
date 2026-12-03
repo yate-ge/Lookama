@@ -1,0 +1,74 @@
+name: Release macOS DMG
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    if: github.event.created && !github.event.deleted
+    runs-on: macos-26
+    environment: mac-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release version
+        run: |
+          [[ "$(uname -m)" == arm64 ]]
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Expected vMAJOR.MINOR.PATCH'; exit 1; }
+          for plist in scripts/Info.plist scripts/ScreenSaver-Info.plist; do
+            version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")"
+            [[ "v$version" == "$GITHUB_REF_NAME" ]] || { echo "$plist version $version differs from $GITHUB_REF_NAME"; exit 1; }
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run test:reference
+      - run: swift test
+      - name: Sign and notarize the disk image
+        env:
+          MAC_CERTIFICATE_BASE64: ${{ secrets.MAC_CERTIFICATE_BASE64 }}
+          MAC_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          MAC_NOTARY_KEY_BASE64: ${{ secrets.MAC_NOTARY_KEY_BASE64 }}
+          MAC_NOTARY_KEY_ID: ${{ secrets.MAC_NOTARY_KEY_ID }}
+          MAC_NOTARY_ISSUER_ID: ${{ secrets.MAC_NOTARY_ISSUER_ID }}
+        run: ./scripts/ci-release-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-dmg
+          path: dist/release/Lookama-*.dmg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-dmg
+          path: dmg
+      - name: Publish the verified DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(dmg/Lookama-"${GITHUB_REF_NAME#v}"-*.dmg)
+          [[ ${#files[@]} == 1 ]] || { echo 'Expected one version-matched DMG'; exit 1; }
+          gh release create "$GITHUB_REF_NAME" "${files[0]}" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

@@ -42,7 +42,11 @@ codesign --display --entitlements - --xml "$app" 2>/dev/null | grep -q 'com.appl
     || { printf 'The camera entitlement is missing; the camera would not open under the hardened runtime.\n' >&2; exit 1; }
 
 submit() {
-    xcrun notarytool submit "$1" --keychain-profile "$profile" --wait --timeout 30m
+    local args=(--keychain-profile "$profile" --wait --timeout 30m)
+    if [[ -n "${WATCHU_NOTARY_KEYCHAIN:-}" ]]; then
+        args+=(--keychain "$WATCHU_NOTARY_KEYCHAIN")
+    fi
+    xcrun notarytool submit "$1" "${args[@]}"
 }
 
 scratch="$(mktemp -d "$release_dir/.release.XXXXXX")"

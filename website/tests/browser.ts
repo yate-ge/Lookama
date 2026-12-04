@@ -177,12 +177,13 @@ try {
     await page.keyboard.press('Home')
     await page.waitForTimeout(700)
     assert.equal(await page.evaluate(() => scrollY), 0)
-    await page.getByRole('link', { name: 'App Store' }).dispatchEvent('click')
-    assert.equal(
-      await page
-        .getByRole('link', { name: 'App Store' })
-        .getAttribute('aria-disabled'),
-      'true'
+    await page.getByRole('button', { name: 'App Store' }).dispatchEvent('click')
+    const notice = page.getByRole('status')
+    assert.equal(await notice.textContent(), '敬请期待')
+    await page.waitForFunction(
+      () => document.querySelector('.notice')!.textContent === '',
+      undefined,
+      { timeout: 4000 }
     )
     assert.equal(browser.contexts().flatMap((c) => c.pages()).length, 1)
     await page.close()

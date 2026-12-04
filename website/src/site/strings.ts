@@ -15,7 +15,8 @@ export const strings = {
     github: 'GitHub project',
     nav: 'Pages',
     sections: ['Home', 'Sprite', 'Eyes', 'Figure'],
-    page: 'Page %n'
+    page: 'Page %n',
+    soon: 'Coming soon'
   },
   zh: {
     lang: 'zh-Hans',
@@ -23,7 +24,8 @@ export const strings = {
     github: 'GitHub 项目主页',
     nav: '页码',
     sections: ['首页', '精灵', '眼睛', '玩偶'],
-    page: '第 %n 页'
+    page: '第 %n 页',
+    soon: '敬请期待'
   }
 }
 export function downloadWidths(w: number, en: boolean) {

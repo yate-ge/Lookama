@@ -1,5 +1,6 @@
 import { pt, type Point } from '../engine/math'
 import { siteLinks } from '../links'
+import { strings } from './strings'
 import type { Pages } from './scroll'
 import type { Cast } from './input'
 
@@ -42,6 +43,23 @@ export function bindNavigation(
     e.preventDefault()
     pages.go(destinations[e.key], now())
   })
+  const downloads = document.querySelector<HTMLElement>('.downloads')!,
+    notice = document.createElement('div')
+  notice.className = 'notice'
+  notice.setAttribute('role', 'status')
+  downloads.append(notice)
+  let noticeTimer = 0
+  function showNotice(a: HTMLAnchorElement) {
+    clearTimeout(noticeTimer)
+    notice.textContent =
+      strings[document.documentElement.lang === 'en' ? 'en' : 'zh'].soon
+    notice.style.left = a.offsetLeft + a.offsetWidth / 2 + 'px'
+    notice.classList.add('shown')
+    noticeTimer = window.setTimeout(() => {
+      notice.classList.remove('shown')
+      noticeTimer = window.setTimeout(() => (notice.textContent = ''), 400)
+    }, 2500)
+  }
   let hovered: HTMLAnchorElement | null = null,
     focused: HTMLAnchorElement | null = null
   let hoveredAt: Point | undefined
@@ -59,8 +77,7 @@ export function bindNavigation(
       a.target = '_blank'
       a.rel = 'noopener'
     } else {
-      a.setAttribute('role', 'link')
-      a.setAttribute('aria-disabled', 'true')
+      a.setAttribute('role', 'button')
       a.tabIndex = 0
     }
     a.addEventListener('pointerenter', (e) => {
@@ -106,7 +123,10 @@ export function bindNavigation(
         if (e.pointerType === 'touch') cast.setJoy(undefined, now(), 0.8)
       })
     a.addEventListener('click', (e) => {
-      if (!url) e.preventDefault()
+      if (!url) {
+        e.preventDefault()
+        if (id === 'store') showNotice(a)
+      }
       if (e.detail === 0) cast.cheer(now())
     })
     a.addEventListener('keydown', (e) => {

@@ -340,3 +340,44 @@ nav {
     color: var(--secondary-ink, white);
   }
 }
+
+.notice {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  padding: 9px 16px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--bg);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.notice::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+.notice.shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice,
+  .notice.shown {
+    transition: none;
+  }
+}

@@ -133,6 +133,10 @@ function render(
       'id="github" aria-label="GitHub project"',
       `id="github" href="${links.github}" target="_blank" rel="noopener" aria-label="${strings[lang].github}"`
     )
+    .replace(
+      'id="store">',
+      links.store ? `id="store" href="${links.store}" target="_blank" rel="noopener">` : 'id="store">'
+    )
     .replace('aria-label="Pages"', `aria-label="${strings[lang].nav}"`)
     .replace(/<section aria-label="([^"]+)">/g, (tag, name) => {
       const i = strings.en.sections.indexOf(name)

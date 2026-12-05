@@ -177,15 +177,15 @@ try {
     await page.keyboard.press('Home')
     await page.waitForTimeout(700)
     assert.equal(await page.evaluate(() => scrollY), 0)
-    await page.getByRole('button', { name: 'App Store' }).dispatchEvent('click')
-    const notice = page.getByRole('status')
-    assert.equal(await notice.textContent(), '敬请期待')
-    await page.waitForFunction(
-      () => document.querySelector('.notice')!.textContent === '',
-      undefined,
-      { timeout: 4000 }
-    )
-    assert.equal(browser.contexts().flatMap((c) => c.pages()).length, 1)
+    const storeURL = 'https://apps.apple.com/app/lookama/id6837360603'
+    await page.context().route(storeURL, (route) => route.fulfill({ body: 'App Store' }))
+    const [store] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.getByRole('link', { name: 'App Store' }).click()
+    ])
+    await store.waitForURL(storeURL)
+    assert.equal(await page.getByRole('status').textContent(), '')
+    await store.close()
     await page.close()
   } finally {
     await browser.close()

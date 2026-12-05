@@ -92,7 +92,10 @@ try {
           await page.locator('#github').getAttribute('href'),
           siteLinks(false).github
         )
-        assert.equal(await page.locator('#store').getAttribute('href'), null)
+        assert.equal(
+          await page.getByRole('link', { name: 'App Store' }).getAttribute('href'),
+          'https://apps.apple.com/app/lookama/id6837360603'
+        )
       }
       assert.equal(titles.size, 4)
       assert.equal(descriptions.size, 4)

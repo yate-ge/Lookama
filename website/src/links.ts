@@ -5,6 +5,6 @@ export function siteLinks(dmgAvailable: boolean) {
   return {
     github,
     mac: dmgAvailable ? releases + '/latest/download/Lookama.dmg' : releases,
-    store: ''
+    store: 'https://apps.apple.com/app/lookama/id6837360603'
   }
 }

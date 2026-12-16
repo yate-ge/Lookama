@@ -31,6 +31,11 @@ final class SystemScreenSaverInteraction {
     private var mouseWasDown = false
     private let idleTime: @MainActor () -> TimeInterval
     private let keyIdleTime: @MainActor () -> TimeInterval
+    private let buttonIdleTime: @MainActor () -> TimeInterval
+    private var startledUntil: TimeInterval?
+    private var promptRaisedAt: TimeInterval?
+    private var promptStartleDecided = false
+    static let startleLength: TimeInterval = 1
     private static let watchInterval: TimeInterval = 0.2
 
     var isRunning: Bool { timer != nil }
@@ -42,8 +47,14 @@ final class SystemScreenSaverInteraction {
          },
          keyIdleTime: @escaping @MainActor () -> TimeInterval = {
              CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown)
+         },
+         buttonIdleTime: @escaping @MainActor () -> TimeInterval = {
+             [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown]
+                 .map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) }
+                 .min() ?? .infinity
          }) {
         self.keyIdleTime = keyIdleTime
+        self.buttonIdleTime = buttonIdleTime
         self.idleTime = idleTime
         self.avatars = avatars
         self.channel = channel
@@ -67,6 +78,9 @@ final class SystemScreenSaverInteraction {
         let now = ProcessInfo.processInfo.systemUptime
         loginPrompt = SystemLoginPrompt(saverStartedAt: now)
         promptIsShowing = false
+        startledUntil = nil
+        promptRaisedAt = nil
+        promptStartleDecided = false
         state = InteractionState(cameraEnabled: cameraEnabled, avatar: avatar.manifest, at: now)
         followsDirectly = avatar.manifest.avatarType == .twoEyes
         gazeControl = GazeController(followsDirectly: followsDirectly)
@@ -155,7 +169,8 @@ final class SystemScreenSaverInteraction {
 
     private func tick() {
         let now = ProcessInfo.processInfo.systemUptime
-        let showing = loginPrompt.isShowing(idle: idleTime(), at: now)
+        let idle = idleTime()
+        let showing = loginPrompt.isShowing(idle: idle, at: now)
         if showing != promptIsShowing {
             promptIsShowing = showing
             Self.log.notice("Login prompt \(showing ? "appeared" : "went away", privacy: .public)")
@@ -166,6 +181,19 @@ final class SystemScreenSaverInteraction {
                 mouseWasDown = NSEvent.pressedMouseButtons & 1 != 0
                 if !showing { state.sampleMouse(nil, dragging: false, at: now) }
             }
+            startledUntil = nil
+            promptStartleDecided = false
+            promptRaisedAt = showing ? now - idle : nil
+        }
+        if showing, !promptStartleDecided, let promptRaisedAt {
+            if SystemLoginPrompt.raisedByPress(at: promptRaisedAt, keyIdle: keyIdleTime(), buttonIdle: buttonIdleTime(),
+                                               now: now) {
+                promptStartleDecided = true
+                startledUntil = now + Self.startleLength
+                Self.log.notice("Login prompt raised by a click or key press; startled")
+            } else if !SystemLoginPrompt.stillDeciding(raisedAt: promptRaisedAt, at: now) {
+                promptStartleDecided = true
+            }
         }
         if !cameraEnabled && !showing { return }
         if showing { samplePointer(at: now) }
@@ -173,8 +201,16 @@ final class SystemScreenSaverInteraction {
             senseInput(at: now)
             if let change = cameraPower.update(delay: sleepDelay(), at: now) { turnCamera(change, at: now) }
         }
-        let pose = state.pose(at: now)
+        var pose = state.pose(at: now)
         var away: CGPoint?
+        if let until = startledUntil {
+            if now < until {
+                pose = Self.startled(pose)
+                if !cameraEnabled { away = .zero }
+            } else {
+                startledUntil = nil
+            }
+        }
         let isResting = pose.expression == .relaxed || pose.expression == .neutral
         let pointerIdle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .mouseMoved)
         if showing, isResting, SystemLoginPrompt.isTyping(keyIdle: keyIdleTime(), pointerIdle: pointerIdle) {
@@ -188,6 +224,16 @@ final class SystemScreenSaverInteraction {
         channel.publish(SystemScreenSaverPose(gaze: gazeControl.point, expression: pose.expression,
                                               loginPromptIsShowing: showing, intensity: pose.intensity,
                                               variant: pose.variant, drowsiness: pose.drowsiness, symbol: pose.symbol))
+    }
+
+    nonisolated static func startled(_ pose: InteractionPose) -> InteractionPose {
+        let answer = Responses.table[.newcomer]![0]
+        var pose = pose
+        pose.expression = answer.expression
+        pose.intensity = answer.intensity
+        pose.variant = answer.variant
+        pose.symbol = answer.symbol
+        return pose
     }
 
     private func followPointer(_ follows: Bool, at now: TimeInterval) {

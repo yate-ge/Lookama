@@ -7,6 +7,9 @@ struct SystemLoginPrompt {
 
     static let typingWindow: TimeInterval = 4
 
+    static let pressSlack: TimeInterval = 0.05
+    static let pressWindow: TimeInterval = 0.3
+
     private let saverStartedAt: TimeInterval
 
     init(saverStartedAt: TimeInterval) {
@@ -20,6 +23,18 @@ struct SystemLoginPrompt {
 
     static func isTyping(keyIdle: TimeInterval, pointerIdle: TimeInterval = .infinity) -> Bool {
         keyIdle.isFinite && keyIdle >= 0 && keyIdle < typingWindow && keyIdle <= pointerIdle
+    }
+
+    static func raisedByPress(at raisedAt: TimeInterval, keyIdle: TimeInterval, buttonIdle: TimeInterval,
+                              now: TimeInterval) -> Bool {
+        let press = min(keyIdle, buttonIdle)
+        guard press.isFinite, press >= 0 else { return false }
+        let pressedAt = now - press
+        return pressedAt >= raisedAt - pressSlack && pressedAt <= raisedAt + pressWindow
+    }
+
+    static func stillDeciding(raisedAt: TimeInterval, at now: TimeInterval) -> Bool {
+        now <= raisedAt + pressWindow + pressSlack
     }
 
     static func gazeAway(from center: CGPoint, in bounds: CGRect) -> CGPoint {

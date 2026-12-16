@@ -147,6 +147,34 @@ final class SystemScreenSaverTests: XCTestCase {
         XCTAssertFalse(prompt.isShowing(idle: -1, at: 176))
     }
 
+    func testOnlyAClickOrKeyPressThatRaisesTheLoginPromptStartlesTheCharacter() {
+        let raisedAt: TimeInterval = 200
+        XCTAssertTrue(SystemLoginPrompt.raisedByPress(at: raisedAt, keyIdle: 0.3, buttonIdle: .infinity, now: 200.3),
+                      "the key press that raised the prompt")
+        XCTAssertTrue(SystemLoginPrompt.raisedByPress(at: raisedAt, keyIdle: 600, buttonIdle: 0.05, now: 200.3),
+                      "a tap whose cursor jitter raised the prompt a moment before")
+        XCTAssertFalse(SystemLoginPrompt.raisedByPress(at: raisedAt, keyIdle: 600, buttonIdle: 0.1, now: 203),
+                       "the mouse moved first, so the character already noticed the user")
+        XCTAssertFalse(SystemLoginPrompt.raisedByPress(at: raisedAt, keyIdle: 600, buttonIdle: 4, now: 202),
+                       "the last click was before the prompt")
+        XCTAssertFalse(SystemLoginPrompt.raisedByPress(at: raisedAt, keyIdle: .infinity, buttonIdle: .infinity, now: 205))
+        XCTAssertFalse(SystemLoginPrompt.raisedByPress(at: raisedAt, keyIdle: -1, buttonIdle: .infinity, now: 205))
+        XCTAssertTrue(SystemLoginPrompt.stillDeciding(raisedAt: raisedAt, at: 200.2))
+        XCTAssertFalse(SystemLoginPrompt.stillDeciding(raisedAt: raisedAt, at: 200.5))
+
+        let resting = InteractionPose(expression: .relaxed, gaze: .pointer(CGPoint(x: 10, y: 20)), intensity: 0.3,
+                                      variant: 2, drowsiness: 0.4, symbol: .z)
+        let startled = SystemScreenSaverInteraction.startled(resting)
+        let seen = Responses.table[.newcomer]![0]
+        XCTAssertEqual(seen.symbol, .exclamation, "the same surprise as seeing someone on camera")
+        XCTAssertEqual(startled.expression, seen.expression)
+        XCTAssertEqual(startled.intensity, seen.intensity)
+        XCTAssertEqual(startled.variant, seen.variant)
+        XCTAssertEqual(startled.symbol, .exclamation)
+        XCTAssertEqual(startled.gaze, resting.gaze)
+        XCTAssertEqual(startled.drowsiness, resting.drowsiness)
+    }
+
     func testCharacterLooksAwayFromThePasswordFieldWhileTyping() {
         XCTAssertTrue(SystemLoginPrompt.isTyping(keyIdle: 0.02))
         XCTAssertTrue(SystemLoginPrompt.isTyping(keyIdle: 3.9))

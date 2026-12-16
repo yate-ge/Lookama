@@ -14,6 +14,10 @@ final class WatchUSaverView: ScreenSaver.ScreenSaverView {
     private var lastSequence: UInt32 = 0
     private var lastPoseChange: CFTimeInterval = 0
     private var role: ScreenSaverScreenRole = .avatar
+    private var loginPrompt = SystemLoginPrompt(saverStartedAt: .infinity)
+    private var loginPromptIsShowing = false
+    private var lastLoginPromptCheck: TimeInterval = 0
+    private static let loginPromptCheckInterval: TimeInterval = 0.2
     nonisolated(unsafe) private var willStopObserver: (any NSObjectProtocol)?
 
     override init?(frame: NSRect, isPreview: Bool) {
@@ -48,6 +52,10 @@ final class WatchUSaverView: ScreenSaver.ScreenSaverView {
 
     override func startAnimation() {
         readSnapshot()
+        if !isPreview {
+            loginPrompt = SystemLoginPrompt(saverStartedAt: ProcessInfo.processInfo.systemUptime)
+            loginPromptIsShowing = false
+        }
         updateRole()
         configureAvatar(active: true)
         super.startAnimation()
@@ -57,6 +65,7 @@ final class WatchUSaverView: ScreenSaver.ScreenSaverView {
     override func stopAnimation() {
         super.stopAnimation()
         livePose = nil
+        loginPromptIsShowing = false
         configureAvatar(active: false)
         Self.log.info("Stopped animation (preview: \(self.isPreview, privacy: .public))")
     }
@@ -70,6 +79,7 @@ final class WatchUSaverView: ScreenSaver.ScreenSaverView {
     override func animateOneFrame() {
         guard role == .avatar else { return }
         let now = CACurrentMediaTime()
+        let promptChanged = updateLoginPrompt()
         if let update = poseChannel.read(), update.sequence != lastSequence {
             lastSequence = update.sequence
             lastPoseChange = now
@@ -80,9 +90,22 @@ final class WatchUSaverView: ScreenSaver.ScreenSaverView {
             livePose = nil
             configureAvatar(active: true)
             Self.log.notice("Interaction from WatchU ended")
-        } else if livePose == nil {
+        } else if livePose == nil || promptChanged {
             configureAvatar(active: true)
         }
+    }
+
+    private func updateLoginPrompt() -> Bool {
+        guard !isPreview else { return false }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastLoginPromptCheck >= Self.loginPromptCheckInterval else { return false }
+        lastLoginPromptCheck = now
+        let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+        let showing = loginPrompt.isShowing(idle: idle, at: now)
+        guard showing != loginPromptIsShowing else { return false }
+        loginPromptIsShowing = showing
+        Self.log.notice("Login prompt \(showing ? "appeared" : "went away", privacy: .public); \(showing ? "hiding" : "showing", privacy: .public) the time")
+        return true
     }
 
     override func draw(_ dirtyRect: NSRect) {}
@@ -120,6 +143,6 @@ final class WatchUSaverView: ScreenSaver.ScreenSaverView {
                              sizeMultiplier: placement.scale, position: placement.position, timeSize: placement.timeSize,
                              referenceShortSide: isPreview ? window?.screen.map { min($0.frame.width, $0.frame.height) } : nil,
                              language: snapshot?.language.flatMap(AppLanguage.init(rawValue:)),
-                             hidesTime: livePose?.loginPromptIsShowing == true)
+                             hidesTime: loginPromptIsShowing || livePose?.loginPromptIsShowing == true)
     }
 }

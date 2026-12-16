@@ -18,6 +18,7 @@ Sources/WatchU/NativeBloubGeometry.swift
 Sources/WatchU/Platform.swift
 Sources/WatchU/SchemeOrder.swift
 Sources/WatchU/ScreenSaverDisplay.swift
+Sources/WatchU/SystemLoginPrompt.swift
 Sources/WatchU/SystemScreenSaverPose.swift
 Sources/WatchU/SystemScreenSaverSnapshot.swift
 Sources/WatchU/TimeLayout.swift

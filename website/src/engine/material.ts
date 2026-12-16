@@ -11,17 +11,17 @@ import {
 type Box = ReturnType<typeof bounds>
 type Texture = Surface | ImageBitmap
 const cache = new Map<string, Texture>(),
-  recent = new Map<Finish, Texture>(),
+  recent = new Map<Finish, string>(),
   pending = new Set<Finish>()
 let worker: Worker | undefined
 function remember(key: string, kind: Finish, image: Texture) {
   cache.set(key, image)
-  recent.set(kind, image)
+  recent.set(kind, key)
   if (cache.size > 32) {
     const oldest = cache.keys().next().value!,
       old = cache.get(oldest)!
     cache.delete(oldest)
-    if ('close' in old && ![...recent.values()].includes(old)) old.close()
+    if ('close' in old) old.close()
   }
 }
 export function prepareMaterials(background: Worker) {
@@ -55,7 +55,7 @@ export function paintMaterial(
     w = Math.ceil(box.w * scale),
     h = Math.ceil(box.h * scale)
   const key = [
-    kind,Math.round(side),Math.round(box.w/box.h*128),
+    kind,shape,ink,Math.round(side),Math.round(box.w/box.h*128),
     Math.round(turnX * 40),
     Math.round(turnY * 40),
     Math.round(Math.atan2(m.b, m.a) * 16)
@@ -63,7 +63,8 @@ export function paintMaterial(
   let texture = cache.get(key)
   if (!texture) {
     const job: MaterialRequest = { key, shape, kind, ink, m, box, turnX, turnY,side }
-    texture = recent.get(kind)
+    const last = recent.get(kind)
+    if (last?.startsWith([kind, shape, ink, ''].join('/'))) texture = cache.get(last)
     if (worker && texture) {
       if (!pending.has(kind)) {
         pending.add(kind)

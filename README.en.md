@@ -1,5 +1,7 @@
 # Lookama
 
+[Windows development preview and build instructions](windows/README.md)
+
 [简体中文](README.md)
 
 Lookama is a digital pet that looks back at you on Mac, iPhone, and iPad.

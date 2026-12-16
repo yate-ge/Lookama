@@ -2,6 +2,8 @@
 
 [English](README.en.md)
 
+[Windows 开发预览与构建说明](windows/README.md)
+
 Lookama 是一只会回望你的数字宠物，支持 Mac、iPhone 和 iPad。
 
 [![Lookama（访问官网）](assets/homepage.png)](https://lookama.yate.fun/zh/)

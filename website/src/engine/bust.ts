@@ -38,10 +38,12 @@ export function bust(
   gaze: Point,
   time: number,
   e: Expression,
-  headGaze = gaze
+  headGaze = gaze,
+  frontFacing = false
 ) {
   const f = feeling(e),
-    steady = 35 + headGaze.x * 18 * f.follow
+    rest = poses[frontFacing ? 0 : 1],
+    steady = rest.yaw + headGaze.x * 18 * f.follow
   const yaw = clamp(
     steady +
       f.turn +
@@ -66,7 +68,7 @@ export function bust(
   const lean =
       ((e.still ? 0 : dizzyTilt(e.age, e.intensity ?? 1) * f.dizzy) + f.tilt) *
       rad,
-    axis = 23,
+    axis = frontFacing ? 0 : 23,
     neck = 188
   const tilt = (x: number, y: number, weight = 1) =>
     pt(
@@ -81,9 +83,9 @@ export function bust(
     const points = []
     for (let i = 0; i < a[key].length; i += 2) {
       const weight = i < 22 ? 1 : i < 28 ? 0.5 : 0
-      const x = mix(poses[1][key][i], mix(a[key][i], b[key][i], t), weight)
+      const x = mix(rest[key][i], mix(a[key][i], b[key][i], t), weight)
       const y = mix(
-        poses[1][key][i + 1],
+        rest[key][i + 1],
         mix(a[key][i + 1], b[key][i + 1], t),
         weight
       )
@@ -153,7 +155,7 @@ export function bust(
     )
     const roll = dizzyPupils(e.still ? 0 : e.age, e.intensity ?? 1)
     const lookX = mix(
-      clamp((gaze.x * 75 - (35 + headGaze.x * 18)) / 40, -1, 1),
+      clamp((gaze.x * 75 - (rest.yaw + headGaze.x * 18)) / 40, -1, 1),
       roll.x,
       f.dizzy
     )
@@ -289,8 +291,8 @@ export function bust(
     return { x: left, y: top, w: right - left, h: neck - top }
   }
   const belly = new Path2D()
-  const [bx, by] = poses[1].bellyCenter,
-    [brx, bry] = poses[1].bellyRadii
+  const [bx, by] = rest.bellyCenter,
+    [brx, bry] = rest.bellyRadii
   belly.ellipse(bx, by, brx, bry, 0, 0, tau)
   return {
     body,

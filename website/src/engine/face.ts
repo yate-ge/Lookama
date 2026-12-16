@@ -20,7 +20,8 @@ export function paintSprite(
   withEyes = true
 ) {
   paintBody(ctx, s, f)
-  if (s.accessory === 'bowTie') paintAccessory(ctx, s, f)
+  if (s.neck) paintAccessory(ctx, {...s, accessory:s.neck}, {...f})
+  else if (s.accessory === 'bowTie') paintAccessory(ctx, s, f)
   ctx.save()
   ctx.clip(f.body)
   if (withEyes) for (const eye of f.eyes) drawEye(ctx, eye, s.eye, '#0A0A0C')

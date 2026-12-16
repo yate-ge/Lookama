@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data:"
+    />
+    <title>Lookama</title>
+  </head>
+  <body>
+    <main>
+      <header><button id="name"></button></header>
+      <div id="frame">
+        <div id="screen">
+          <select id="displays"></select
+          ><button id="play"></button>
+        </div>
+        <canvas id="stage"></canvas>
+        <div id="handles"></div>
+        <button id="stop"></button><button id="expand"></button><span id="status"></span>
+      </div>
+      <footer>
+        <button id="gear"></button>
+        <div id="rail"></div>
+        <button id="edit"></button>
+      </footer>
+    </main>
+    <div id="guide" hidden></div>
+    <aside hidden></aside>
+    <dialog></dialog>
+    <div id="menu" hidden></div>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

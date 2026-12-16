@@ -26,10 +26,12 @@ export interface Sprite {
   body: string
   eye: string
   mouth?: Mouth
-  eyes?: 'dot' | 'single' | 'oval' | 'halfMoon'
+  eyes?: 'dot' | 'single' | 'oval' | 'halfMoon' | 'square' | 'linked'
+  pupil?: number
   pupils?: boolean
   style?: 'jelly' | 'softGlow' | 'line'
-  accessory?: 'roundGlasses' | 'sunglasses' | 'bowTie'
+  accessory?: 'roundGlasses' | 'sunglasses' | 'bowTie' | 'glasses' | 'goldGlasses' | 'monocle'
+  neck?: 'bowTie'
 }
 const offsets: Partial<Record<Shape, number[]>> = {
   capsule: [-0.044766, 0.077537],
@@ -281,8 +283,8 @@ function pose(
       spec.eyeSize *
       (side === 0 ? 1.25 : 1) *
       cover.scale *
-      (shape === 'dot' ? 0.46 : 1)
-    const dot = spec.pupils ? 0.4 * cover.pupil : 0
+      (shape === 'dot' || shape === 'linked' ? 0.46 : 1)
+    const dot = spec.pupils ? (spec.pupil ?? 0.4) * cover.pupil : 0
     const aspect = shape === 'oval' ? 0.68 : 1
     const eyeFrame = compose(frame, matrix(0, 0, size, 0, 0, size * aspect))
     const look =
@@ -325,7 +327,7 @@ function pose(
     layout,
     bodyFrame,
     extras,
-    tie: spec.accessory === 'bowTie' ? collar() : undefined,
+    tie: spec.accessory === 'bowTie' || spec.neck === 'bowTie' ? collar() : undefined,
     turn: pt(Math.sin(yaw * rad), -Math.sin(pitch * rad)),
     faceFrame: compose(layout, compose(face.frame, matrix(0, 0, face.scale)))
   }

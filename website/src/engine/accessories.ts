@@ -131,19 +131,23 @@ function glasses(kind: Exclude<Accessory, 'bowTie'>, f: SpriteFrame): Geometry {
     Math.hypot(right.x - left.x, right.y - left.y) /
     Math.max(0.2, Math.hypot(m.a, m.b))
   const dark = kind === 'sunglasses',
+    square = kind === 'glasses',
+    single = kind === 'monocle',
     full = Math.min(height, Math.max(room, height * 0.88)),
     diameter = Math.min(full, Math.max(gap - 3, Math.min(full, room + 4))),
-    spread = dark ? 0 : Math.max(0, (diameter + 3 - gap) / 2),
+    spread = dark || square ? 0 : Math.max(0, (diameter + 3 - gap) / 2),
     width = Math.max(8, Math.min(room, gap - 4)),
     w = dark
       ? Math.min(Math.max(width * 1.12, height * 0.8), gap - 3)
-      : diameter,
-    h = dark ? height * 0.8 : diameter,
-    rim = Math.min(5.5, height * 0.14, Math.min(w, h) * (dark ? 0.1 : 0.095)),
+      : square ? width : diameter,
+    h = dark ? height * 0.8 : square ? height : diameter,
+    rim = Math.min(kind === 'goldGlasses' ? 2.8 : 5.5, height * 0.14, Math.min(w, h) * (dark ? 0.1 : 0.095)),
     bridgeY = dark ? -h * 0.31 : -3,
     bridgeWeight = dark ? 3.4 : rim / 2
   const lens = (inset: number) =>
-    dark ? shadeLens(w, h, inset) : roundLens(diameter - 2 * inset)
+    dark ? shadeLens(w, h, inset) : square
+      ? roundedBox(w - 2 * inset, h - 2 * inset, Math.max(1, Math.min(w * 0.36, h * 0.3) - inset), 6)
+      : roundLens(diameter - 2 * inset)
   const outer = lens(0),
     inner = lens(rim)
   const glint = roundedBox(w / 4, 3.2, 1.6, 2).map(({ x, y }) =>
@@ -167,7 +171,7 @@ function glasses(kind: Exclude<Accessory, 'bowTie'>, f: SpriteFrame): Geometry {
           normal[1] * lift
       )
     const loops: Point[][] = []
-    for (let lens = 0; lens < 2; lens++) {
+    for (let lens = single ? 1 : 0; lens < 2; lens++) {
       const edge = outer.map((p) => place(lens, p)),
         hole = inner.map((p) => place(lens, p))
       loops.push(edge, [...hole].reverse())
@@ -177,6 +181,10 @@ function glasses(kind: Exclude<Accessory, 'bowTie'>, f: SpriteFrame): Geometry {
           { tone: 'glass', loops: [hole] },
           { tone: 'glint', loops: [glint.map((p) => place(lens, p))] }
         )
+    }
+    if (single) {
+      layers.push({ tone: lift === 2 ? 'back' : 'front', loops })
+      continue
     }
     const from = place(0, pt(w / 2 - 1.5, bridgeY)),
       to = place(1, pt(-w / 2 + 1.5, bridgeY))
@@ -220,9 +228,11 @@ function luminance(hex: string) {
 }
 function palette(s: Sprite): Record<Tone, string> {
   const darkGround = luminance(s.body) < 0.1
+  const gold = s.accessory === 'goldGlasses' || s.accessory === 'monocle'
+  const silver = s.accessory === 'glasses'
   return {
-    back: darkGround ? '#29292e' : '#333338',
-    front: darkGround ? '#424247' : '#121214',
+    back: gold ? '#9e7d3d' : silver ? '#80858f' : darkGround ? '#29292e' : '#333338',
+    front: gold ? '#e3b963' : silver ? '#ccd0d6' : darkGround ? '#424247' : '#121214',
     glass:
       s.accessory === 'sunglasses'
         ? color(s.body, '#000000', 0.8) + 'c7'
@@ -239,11 +249,21 @@ export function paintAccessory(
   f: SpriteFrame
 ) {
   if (!s.accessory) return
-  const { layers, alpha } = geometry(s.accessory, f)
+  const { layers, alpha, outline } = geometry(s.accessory, f)
   const colors = palette(s)
   ctx.save()
   transform(ctx, f.layout)
   ctx.globalAlpha *= alpha
+  if (s.accessory === 'monocle') {
+    const edge = outline[outline.length - 1]
+    const anchor = edge.reduce((a,b)=>a.x + a.y > b.x + b.y ? a : b)
+    ctx.fillStyle = colors.front
+    for(let i=0;i<=18;i++){
+      ctx.beginPath()
+      ctx.arc(anchor.x,anchor.y + 62*i/18,i===18?3.8:1.5,0,Math.PI*2)
+      ctx.fill()
+    }
+  }
   for (const layer of layers) {
     ctx.fillStyle = colors[layer.tone]
     ctx.beginPath()

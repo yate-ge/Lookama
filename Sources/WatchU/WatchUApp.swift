@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private var isErasing = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let startsHidden = BackgroundSettings.launchedAtLogin
+        let startsHidden = UpdateRelaunch.consumeHidden() || BackgroundSettings.launchedAtLogin
         NSApp.setActivationPolicy(startsHidden ? .accessory : .regular)
         if Bundle.main.object(forInfoDictionaryKey: "CFBundleIconFile") == nil,
            let icon = AppIconArtwork.appIcon(side: 512) {
@@ -51,6 +51,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             systemScreenSaver.updateInstalledModule(snapshot: model.avatars.systemScreenSaverSnapshot())
             model.screenSaverShortcut.activate { [weak self] in self?.startScreenSaver() }
         }
+        model.updater.prepareRelaunch = { [weak self] in
+            UpdateRelaunch.record(hidden: self?.window?.isVisible != true)
+        }
+        SparkleUpdateEngine.start(for: model.updater)
         saverSnapshotObservation = model.avatars.objectWillChange
             .debounce(for: .milliseconds(180), scheduler: RunLoop.main)
             .sink { [weak self] in self?.syncSystemScreenSaverAppearance() }
@@ -123,8 +127,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         background.setStartsAtLogin(false)
         systemScreenSaver.syncAppearance(SystemScreenSaverSnapshot(manifest: .default, layouts: [:], language: nil))
         AppDataReset.eraseSettings(in: .standard, domain: Bundle.main.bundleIdentifier)
-        AppRelaunch.afterExit()
         quitConfirmed = true
+        if model.updater.installPendingUpdate() { return }
+        AppRelaunch.afterExit()
         NSApp.terminate(nil)
     }
 
@@ -286,7 +291,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        if quitConfirmed || QuitRequest.isSystemInitiated(reason: QuitRequest.currentReason) { return .terminateNow }
+        if quitConfirmed || model.updater.isInstalling || QuitRequest.isSystemInitiated(reason: QuitRequest.currentReason) {
+            return .terminateNow
+        }
         systemScreenSaver.refresh()
         let language = model.language
         let alert = NSAlert()
@@ -376,6 +383,7 @@ final class CompanionModel: ObservableObject {
     let motion = CompanionMotion()
     let screenSaver = ScreenSaverController()
     let screenSaverShortcut = ScreenSaverShortcutController()
+    let updater = AppUpdater()
     var eraseAllData: (() -> Void)?
     let cameraSleep = CameraSleepSettings()
     @Published private(set) var cameraAsleep = false

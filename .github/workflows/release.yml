@@ -53,10 +53,22 @@ jobs:
           MAC_NOTARY_TEAM_ID: ${{ secrets.MAC_NOTARY_TEAM_ID }}
           MAC_NOTARY_APP_PASSWORD: ${{ secrets.MAC_NOTARY_APP_PASSWORD }}
         run: ./scripts/ci-release-mac.sh
+      - name: Write the update feed
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          [[ -n "$SPARKLE_PRIVATE_KEY" ]] || { echo 'Set SPARKLE_PRIVATE_KEY in the mac-release environment'; exit 1; }
+          shopt -s nullglob
+          files=(dist/release/Lookama-"${GITHUB_REF_NAME#v}"-*.dmg)
+          [[ ${#files[@]} == 1 ]] || { echo 'Expected one version-matched DMG'; exit 1; }
+          ./scripts/write-appcast.sh dist/release/Lookama.app "${files[0]}" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Lookama.dmg" dist/release/appcast.xml
       - uses: actions/upload-artifact@v4
         with:
           name: signed-dmg
-          path: dist/release/Lookama-*.dmg
+          path: |
+            dist/release/Lookama-*.dmg
+            dist/release/appcast.xml
           if-no-files-found: error
           retention-days: 1
 
@@ -78,4 +90,5 @@ jobs:
           files=(dmg/Lookama-"${GITHUB_REF_NAME#v}"-*.dmg)
           [[ ${#files[@]} == 1 ]] || { echo 'Expected one version-matched DMG'; exit 1; }
           mv -- "${files[0]}" dmg/Lookama.dmg
-          gh release create "$GITHUB_REF_NAME" dmg/Lookama.dmg --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          [[ -s dmg/appcast.xml ]] || { echo 'Missing the update feed'; exit 1; }
+          gh release create "$GITHUB_REF_NAME" dmg/Lookama.dmg dmg/appcast.xml --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

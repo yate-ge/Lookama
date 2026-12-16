@@ -12,3 +12,11 @@ Lookama's Sprite uses a native Swift / Core Graphics port of selected parts of t
 The native port derives measured body profiles, eye geometry, spherical eye projection, expression and shape morphing, and natural gaze/blink behavior from Bloub. Lookama implements the `idle` and `wide` states, all 16 rest expressions, and 8 body shapes needed by this product. Other upstream states and task decorations are outside this port's scope. Mouse and camera positions drive the native gaze input; Core Graphics draws the character without WebView, SVG DOM, or a JavaScript runtime.
 
 The upstream 900-second blink schedule is repeated for long-running sessions, so blinking continues after 15 minutes. The native port also adapts rendering, input, display timing, and application lifecycle to macOS. Node.js tooling is used only for development reference tests and geometry generation. Source provenance and changes are recorded in `ThirdParty/Bloub/UPSTREAM.json`.
+
+## Sparkle
+
+The Mac app uses **Sparkle** to check for, download, and install updates.
+
+- Repository: https://github.com/sparkle-project/Sparkle
+- Version: 2.11.0, added through Swift Package Manager
+- License: MIT, with notices for the code Sparkle includes; the complete text is in `Sparkle-LICENSE.txt` among the Mac app's resources.

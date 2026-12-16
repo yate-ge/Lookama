@@ -163,6 +163,15 @@
 "settings.language" = "Language";
 "settings.title" = "Settings";
 "settings.version" = "Version";
+"update.action" = "Update";
+"update.check" = "Check for Updates";
+"update.checking" = "Checking…";
+"update.up_to_date" = "Up to Date";
+"update.downloading" = "Downloading update…";
+"update.check_failed" = "Couldn’t check for updates. Check your internet connection and try again.";
+"update.update_failed" = "Couldn’t finish updating. Try again later, or download the latest version from the website.";
+"update.automatic" = "Download Updates Automatically";
+"update.automatic_detail" = "Downloaded updates take effect the next time Lookama opens.";
 
 "background.starts_at_login" = "Launch at Login";
 "background.login_bundle_required" = "Open the packaged Lookama app to manage login startup.";

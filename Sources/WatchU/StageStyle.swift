@@ -367,6 +367,7 @@ struct StageCard<Content: View>: View {
 struct StageRow<Trailing: View>: View {
     let title: String
     var subtitle: String?
+    var subtitleColor: Color?
     var showsDivider = true
     @ViewBuilder let trailing: Trailing
 
@@ -378,7 +379,7 @@ struct StageRow<Trailing: View>: View {
                     if let subtitle {
                         Text(subtitle)
                             .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(subtitleColor.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

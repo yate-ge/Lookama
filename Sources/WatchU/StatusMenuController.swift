@@ -50,7 +50,7 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         popover.appearance = NSAppearance(named: current.backgroundColorScheme == .dark ? .darkAqua : .aqua)
         let panel = StatusPanelView(
             model: model, avatars: model.avatars, systemScreenSaver: systemScreenSaver,
-            shortcut: model.screenSaverShortcut,
+            shortcut: model.screenSaverShortcut, updater: model.updater,
             perform: { [weak self] action in self?.perform(action) },
             setColorScheme: { [weak popover] scheme in
                 popover?.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
@@ -93,13 +93,14 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         case .setUpScreenSaver:
             showWindow()
             model.showSettings(.screenSaver)
+        case .update: model.updater.update()
         case .quit: NSApp.terminate(nil)
         }
     }
 }
 
 enum StatusPanelAction {
-    case startScreenSaver, openWindow, openSettings, setUpScreenSaver, quit
+    case startScreenSaver, openWindow, openSettings, setUpScreenSaver, update, quit
 }
 
 struct StatusPanelView: View {
@@ -107,6 +108,7 @@ struct StatusPanelView: View {
     @ObservedObject var avatars: AvatarLibrary
     @ObservedObject var systemScreenSaver: SystemScreenSaverController
     @ObservedObject var shortcut: ScreenSaverShortcutController
+    @ObservedObject var updater: AppUpdater
     let perform: (StatusPanelAction) -> Void
     var setColorScheme: (ColorScheme) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -150,6 +152,10 @@ struct StatusPanelView: View {
 
             if !isReady {
                 setupNotice(notInstalled: state == .notInstalled)
+            }
+
+            if updater.status == .ready {
+                row("update.action", icon: symbol("arrow.down.circle"), isProminent: true) { perform(.update) }
             }
 
             VStack(spacing: 1) {
@@ -270,7 +276,7 @@ struct StatusPanelView: View {
     }
 
     private func row(_ key: String, icon: some View, keys: String? = nil, isEnabled: Bool = true,
-                     disabledHelp: String? = nil, action: @escaping () -> Void) -> some View {
+                     disabledHelp: String? = nil, isProminent: Bool = false, action: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
         let reason = isEnabled ? "" : disabledHelp.map { language.text($0) } ?? ""
         return Button(action: action) {
@@ -284,6 +290,7 @@ struct StatusPanelView: View {
             }
             .padding(.horizontal, 10)
             .frame(height: 32)
+            .background(.primary.opacity(isProminent ? 0.10 : 0), in: shape)
             .hoverWash(shape)
             .contentShape(Rectangle())
             .opacity(isEnabled ? 1 : 0.4)

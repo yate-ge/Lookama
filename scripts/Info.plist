@@ -15,4 +15,11 @@
     <key>ITSAppUsesNonExemptEncryption</key><false/>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Lookama contributors. MIT License.</string>
     <key>NSCameraUsageDescription</key><string>Lookama looks for your face and hands on this Mac so the avatar can follow you. Camera frames are never recorded, saved, or uploaded.</string>
+    <key>SUFeedURL</key><string>https://github.com/yate-ge/Lookama/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>OInFYf5hoUHvXmriYRKE4w4n/mVRUzU5TxDjLkNFMj4=</string>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUAutomaticallyUpdate</key><true/>
+    <key>SUScheduledCheckInterval</key><integer>86400</integer>
+    <key>SUEnableSystemProfiling</key><false/>
+    <key>SUVerifyUpdateBeforeExtraction</key><true/>
 </dict></plist>

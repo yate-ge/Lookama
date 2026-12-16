@@ -594,7 +594,7 @@ struct CompanionView: View {
             StageModal(dismiss: { model.isShowingAppSettings = false }) {
                 AppSettingsView(model: model, screenSaver: screenSaver, backgroundSettings: backgroundSettings,
                                 systemScreenSaver: systemScreenSaver,
-                                avatars: avatars, startScreenSaver: startScreenSaver)
+                                avatars: avatars, updater: model.updater, startScreenSaver: startScreenSaver)
             }
         }
 

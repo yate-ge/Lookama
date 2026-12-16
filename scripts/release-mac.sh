@@ -34,7 +34,8 @@ app="$release_dir/Lookama.app"
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
 build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist")"
 
-for code in "$app" "$app/Contents/PlugIns/Lookama.saver"; do
+sparkle="$app/Contents/Frameworks/Sparkle.framework"
+for code in "$app" "$app/Contents/PlugIns/Lookama.saver" "$sparkle" "$sparkle/Versions/B/Autoupdate" "$sparkle/Versions/B/Updater.app"; do
     details="$(codesign --display --verbose=4 "$code" 2>&1)"
     grep -q 'flags=.*runtime' <<<"$details" || { printf 'No hardened runtime: %s\n' "$code" >&2; exit 1; }
     grep -q '^Timestamp=' <<<"$details" || { printf 'No secure timestamp: %s\n' "$code" >&2; exit 1; }

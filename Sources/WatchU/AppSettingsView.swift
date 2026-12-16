@@ -6,6 +6,7 @@ struct AppSettingsView: View {
     @ObservedObject var backgroundSettings: BackgroundSettings
     @ObservedObject var systemScreenSaver: SystemScreenSaverController
     @ObservedObject var avatars: AvatarLibrary
+    @ObservedObject var updater: AppUpdater
     let startScreenSaver: () -> Void
     @Environment(\.appLanguage) private var language
     @AccessibilityFocusState private var isTitleFocused: Bool
@@ -58,6 +59,8 @@ struct AppSettingsView: View {
             backgroundSettings.refreshLoginStatus()
             systemScreenSaver.refresh()
         }
+        .onChange(of: model.settingsPage) { _, _ in updater.clearResult() }
+        .onDisappear { updater.clearResult() }
     }
 
     private var sidebar: some View {
@@ -254,13 +257,69 @@ struct AppSettingsView: View {
         .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
         StageCard {
-            StageRow(title: language.text("settings.version"), showsDivider: false) {
-                Text(verbatim: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-                     ?? language.text("about.development_build"))
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
+            StageRow(title: language.text("settings.version"), subtitle: updateDetail,
+                     subtitleColor: updateFailure == nil ? nil : StageStyle.danger,
+                     showsDivider: updater.isAvailable) {
+                HStack(spacing: 10) {
+                    Text(verbatim: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+                         ?? language.text("about.development_build"))
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                    if updater.isAvailable { updateControl }
+                }
+                .frame(minHeight: 28)
             }
+            if updater.isAvailable {
+                StageRow(title: language.text("update.automatic"), subtitle: language.text("update.automatic_detail"),
+                         showsDivider: false) {
+                    StageSwitch(title: language.text("update.automatic"), isOn: $updater.downloadsAutomatically)
+                        .fixedSize()
+                }
+            }
+        }
+    }
+
+    private var updateFailure: UpdateFailure? {
+        if case .failed(let failure) = updater.status { return failure }
+        return nil
+    }
+
+    private var updateDetail: String? {
+        if let updateFailure { return language.text(updateFailure.messageKey) }
+        if case .downloading = updater.status { return language.text("update.downloading") }
+        return nil
+    }
+
+    @ViewBuilder private var updateControl: some View {
+        switch updater.status {
+        case .idle, .failed:
+            Button(language.text("update.check"), action: updater.check)
+                .buttonStyle(StageButtonStyle(kind: .secondary, height: 28))
+        case .checking:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text(language.text("update.checking"))
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(.secondary)
+        case .upToDate:
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(StageStyle.ok)
+                Text(language.text("update.up_to_date")).foregroundStyle(.secondary)
+            }
+            .font(.system(size: 13))
+            .accessibilityElement(children: .combine)
+        case .available, .ready:
+            Button(language.text("update.action"), action: updater.update)
+                .buttonStyle(StageButtonStyle(kind: .primary, height: 28))
+        case .downloading(let fraction):
+            ProgressView(value: fraction)
+                .progressViewStyle(.linear)
+                .frame(width: 96)
+                .accessibilityLabel(language.text("update.downloading"))
+        case .installing:
+            ProgressView().controlSize(.small)
         }
     }
 

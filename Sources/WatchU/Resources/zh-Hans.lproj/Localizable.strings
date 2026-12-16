@@ -163,6 +163,15 @@
 "settings.language" = "语言";
 "settings.title" = "设置";
 "settings.version" = "版本";
+"update.action" = "更新";
+"update.check" = "检查更新";
+"update.checking" = "正在检查…";
+"update.up_to_date" = "已是最新版本";
+"update.downloading" = "正在下载更新…";
+"update.check_failed" = "无法检查更新，请检查网络连接后重试。";
+"update.update_failed" = "无法完成更新，请稍后重试，或从官网下载最新版本。";
+"update.automatic" = "自动下载更新";
+"update.automatic_detail" = "下载好的新版本会在 Lookama 下次打开时生效。";
 
 "background.starts_at_login" = "登录时启动";
 "background.login_bundle_required" = "请打开打包后的 Lookama 应用来管理登录时启动。";

@@ -1,5 +1,7 @@
 name: Windows preview
 on:
+  push:
+    branches: [windows]
   workflow_dispatch:
   pull_request:
     paths:

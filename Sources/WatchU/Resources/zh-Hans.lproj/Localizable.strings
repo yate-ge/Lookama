@@ -162,6 +162,15 @@
 "settings.general" = "通用";
 "settings.language" = "语言";
 "settings.title" = "设置";
+"windows.saver" = "Windows 屏保";
+"windows.saver.detail" = "电脑闲置时全屏显示当前方案。";
+"windows.saver.password" = "屏幕保护程序 → 在恢复时显示登录屏幕";
+"windows.tray" = "常驻系统托盘";
+"windows.tray.detail" = "关闭窗口后，Lookama 留在系统托盘。";
+"windows.shortcut.record" = "按下含 Ctrl、Shift 或 Alt 的组合键，或一个功能键。按 Esc 取消，按退格键清除。";
+"windows.erase" = "将删除所有方案和设置，恢复默认方案。删除后无法恢复。";
+"windows.manual_update" = "预览版手动更新。";
+"windows.camera.privacy_note" = "只在本机识别，不保存也不上传画面。";
 "settings.version" = "版本";
 "update.action" = "更新";
 "update.check" = "检查更新";

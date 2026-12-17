@@ -1,5 +1,5 @@
 import { build } from '../website/node_modules/vite/dist/node/index.js'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createCanvas, loadImage } from '../website/node_modules/@napi-rs/canvas/index.js'
 const icon = await loadImage(
@@ -26,6 +26,48 @@ const images = sizes.map((size, index) => {
 })
 writeFileSync(new URL('Lookama.ico', import.meta.url), Buffer.concat([header, ...images]))
 const root = fileURLToPath(new URL('.', import.meta.url))
+const icons = {}
+for (const id of [
+  'arrows-out-simple',
+  'gear',
+  'grid-four',
+  'plus-bold',
+  'palette-fill',
+  'x',
+  'minus-bold',
+  'play-fill',
+  'stop-fill',
+  'monitor',
+  'caret-left-bold',
+  'caret-right-bold',
+  'caret-down-bold',
+  'caret-up-down',
+  'check-bold',
+  'check-circle-fill',
+  'dots-three-bold',
+  'info',
+  'moon',
+  'power',
+  'windows-logo',
+  'warning',
+  'copy',
+  'pencil-simple',
+  'trash',
+  'eye',
+  'prohibit',
+  'frame-corners',
+  'screencast',
+  'eyes-fill',
+  'lock-simple',
+  'arrow-counter-clockwise'
+]) {
+  const style = id.match(/-(fill|bold)$/)?.[1] ?? 'regular'
+  const file = new URL(
+    './node_modules/@phosphor-icons/core/assets/' + style + '/' + id + '.svg',
+    import.meta.url
+  )
+  icons[id] = 'data:image/svg+xml;base64,' + readFileSync(file).toString('base64')
+}
 const source = (file) => readFileSync(new URL('../Sources/WatchU/' + file, import.meta.url), 'utf8')
 const strings = Object.fromEntries(
   ['en', 'zh-Hans'].map((lang) => {
@@ -71,11 +113,36 @@ const presets = [
     brightness: Number(glow?.[2] ?? 0.35)
   }
 })
-if (presets.length !== 6) throw Error('Check Mac preset definitions')
+const avatar = source('Avatar.swift')
+const palettes = [
+  ...avatar.matchAll(/\.init\(id: "(\w+)", background: "(#\w+)", body: "(#\w+)", eyes: "(#\w+)"\)/g)
+].map(([, id, bg, body, eye]) => ({ id, bg, body, eye }))
+const colors = [...avatar.matchAll(/\.init\(id: "(#\w+)", nameKey: "(avatar\.color\.\w+)"\)/g)].map(
+  ([, hex, name]) => ({ hex, name })
+)
+if (presets.length !== 6 || palettes.length !== 6 || colors.length !== 12)
+  throw Error('Check Mac preset definitions')
 await build({
   root,
   configFile: false,
   base: './',
-  define: { MAC: JSON.stringify({ strings, presets }) },
+  define: { MAC: JSON.stringify({ strings, presets, palettes, colors, icons }) },
   build: { target: 'es2022' }
 })
+writeFileSync(
+  new URL('./dist/storage.html', import.meta.url),
+  '<!doctype html><title>Lookama</title>'
+)
+for (const [name, file] of [
+  ['@phosphor-icons/core', 'Phosphor'],
+  ['@fontsource-variable/nunito', 'Nunito']
+]) {
+  copyFileSync(
+    new URL('./node_modules/' + name + '/LICENSE', import.meta.url),
+    new URL('./dist/' + file + '-LICENSE.txt', import.meta.url)
+  )
+}
+copyFileSync(
+  new URL('../website/public/apple-touch-icon.png', import.meta.url),
+  new URL('./dist/lookama.png', import.meta.url)
+)

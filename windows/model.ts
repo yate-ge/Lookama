@@ -11,8 +11,14 @@ type Base = {
   radius: number
   brightness: number
 }
-declare const MAC: { strings: Record<string, Record<string, string>>; presets: Base[] }
-export const strings = MAC.strings
+declare const MAC: {
+  strings: Record<string, Record<string, string>>
+  presets: Base[]
+  icons: Record<string, string>
+  palettes: { id: string; bg: string; body: string; eye: string }[]
+  colors: { hex: string; name: string }[]
+}
+export const { strings, icons, palettes, colors } = MAC
 export type Preset = Base &
   Sprite & {
     original: string
@@ -28,6 +34,7 @@ export type Preset = Base &
     figure: string
     facing: string
     spacing: number
+    savedTypes?: Partial<Record<Base['kind'], Omit<Preset, 'savedTypes'>>>
   }
 export function defaults(): Preset[] {
   return MAC.presets.map((p) => ({
@@ -38,8 +45,15 @@ export function defaults(): Preset[] {
     pupils: p.id !== 'pudding' && p.id !== 'soda' && p.id !== 'mochi',
     eyeSize: 1,
     spacing: 1,
-    eyes: p.id === 'blueberry' ? 'single' : p.id === 'soda' ? 'dot' : undefined,
-    mouth: p.id === 'soda' ? 'open' : undefined,
+    eyes:
+      p.id === 'blueberry'
+        ? 'single'
+        : p.id === 'soda'
+          ? 'dot'
+          : p.id === 'mochi'
+            ? 'linked'
+            : undefined,
+    mouth: p.id === 'soda' ? 'open' : p.id === 'mango' ? 'line' : undefined,
     glow: true,
     camera: false,
     date: true,
@@ -56,25 +70,45 @@ export function placement(p: Preset, id: string, ratio: number) {
   const best = (same.length ? same : p.layouts).reduce((a, b) =>
     Math.abs(a.ratio - ratio) < Math.abs(b.ratio - ratio) ? a : b
   )
-  return p.placements[key] ?? { ...best, ratio }
+  return { ...(p.placements[key] ?? best), ratio }
 }
 export function savePlacement(p: Preset, id: string, l: Placement) {
   p.placements[id + (l.ratio > 1 ? ':h' : ':v')] = l
 }
 export function fresh() {
   return {
+    version: 2,
     list: defaults(),
-    selected: 'pudding',
+    selected: 'blueberry',
     language: navigator.language.startsWith('zh') ? 'zh-Hans' : 'en',
     hide: true,
-    exitOnMouse: false,
+    exitOnMouse: true,
     cameraDefault: false,
     cameraSleep: true,
     minutes: 10,
-    tour: true
+    tour: true,
+    shortcut: '',
+    display: ''
   }
 }
 export function read() {
   const json = localStorage.getItem('lookama.v1')
-  return json ? (JSON.parse(json) as ReturnType<typeof fresh>) : fresh()
+  if (!json) return fresh()
+  try {
+    const saved = JSON.parse(json)
+    if (!Array.isArray(saved.list)) return fresh()
+    const data: ReturnType<typeof fresh> = { ...fresh(), ...saved }
+    if (!saved.version) {
+      for (const p of data.list) {
+        if (p.kind !== 'bust') continue
+        if (p.figure === 'marshmallow') p.eyes ??= 'linked'
+        else p.mouth ??= 'line'
+      }
+    }
+    if (!data.list.some((p) => p.id === data.selected)) data.selected = data.list[0]?.id ?? ''
+    if (!strings[data.language]) data.language = 'en'
+    return data
+  } catch {
+    return fresh()
+  }
 }

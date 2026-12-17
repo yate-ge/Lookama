@@ -8,18 +8,25 @@
       content="default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data:"
     />
     <title>Lookama</title>
+    <link rel="icon" href="data:," />
   </head>
   <body>
     <main>
-      <header><button id="name"></button></header>
+      <header>
+        <button id="name"></button>
+        <button id="setup" hidden></button>
+      </header>
       <div id="frame">
         <div id="screen">
-          <select id="displays"></select
-          ><button id="play"></button>
+          <label id="monitor"><select id="displays"></select></label>
+          <button id="play"></button>
         </div>
         <canvas id="stage"></canvas>
         <div id="handles"></div>
-        <button id="stop"></button><button id="expand"></button><span id="status"></span>
+        <div id="hint"></div>
+        <button id="stop"></button>
+        <button id="expand"></button>
+        <span id="status"></span>
       </div>
       <footer>
         <button id="gear"></button>
@@ -27,10 +34,13 @@
         <button id="edit"></button>
       </footer>
     </main>
-    <div id="guide" hidden></div>
-    <aside hidden></aside>
-    <dialog></dialog>
-    <div id="menu" hidden></div>
+    <aside class="panel" hidden></aside>
+    <div id="sheet" class="shade" hidden></div>
+    <div id="guide" class="shade" hidden></div>
+    <div id="traffic"></div>
+    <div id="menu" role="menu" hidden></div>
+    <dialog class="panel"></dialog>
+    <div id="resize"></div>
     <script type="module" src="./app.ts"></script>
   </body>
 </html>

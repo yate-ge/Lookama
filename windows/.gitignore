@@ -3,3 +3,4 @@ obj/
 *.user
 Lookama.ico
 out/
+node_modules/

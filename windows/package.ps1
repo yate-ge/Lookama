@@ -5,6 +5,7 @@ function Invoke-BuildStep([string]$program, [string[]]$options) {
     if ($LASTEXITCODE -ne 0) { throw "Build failed: $program $options" }
 }
 Invoke-BuildStep npm.cmd @('ci', '--prefix', '../website', '--no-audit', '--no-fund')
+Invoke-BuildStep npm.cmd @('ci', '--ignore-scripts', '--no-audit', '--no-fund')
 Invoke-BuildStep node @('../website/node_modules/typescript/bin/tsc')
 Invoke-BuildStep node @('build.mjs')
 Invoke-BuildStep node @('--import','../website/node_modules/tsx/dist/loader.mjs','test.mjs')

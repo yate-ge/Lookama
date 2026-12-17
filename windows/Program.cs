@@ -44,7 +44,7 @@ static class Program
     }
 }
 
-sealed class Stage : Form
+sealed partial class Stage : Form
 {
     readonly WebView2 view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black, AllowExternalDrop = false };
     readonly string mode;
@@ -55,9 +55,9 @@ sealed class Stage : Form
     readonly Camera camera = new();
     NotifyIcon? tray;
     bool quitting, hideOnClose = true, wantsCamera;
-    Stage? preview;
+    Stage? preview, controller;
     string language = "en";
-    const string Host = "lookama.invalid";
+    const string Host = "localhost", PreviousHost = "lookama.invalid";
     static readonly string Data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lookama", "WebView");
     public Stage(string mode, Screen display, nint parent = 0)
     {
@@ -73,7 +73,9 @@ sealed class Stage : Form
         {
             StartPosition = FormStartPosition.CenterScreen;
             tray = new NotifyIcon { Icon = Icon, Text = Text, Visible = true };
-            tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Restore(); };
+            tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) TogglePanel(); };
+            Activated += (_, _) => SystemStatus();
+            DpiChanged += (_, _) => BeginInvoke(() => FitWindow(false));
             MenuForLanguage();
         }
         else
@@ -86,6 +88,12 @@ sealed class Stage : Form
                 TopLevel = false;
                 Native.SetParent(Handle, parent);
                 FitParent();
+            }
+            else if (mode == "tray")
+            {
+                TopMost = true;
+                Size = new Size(292, 400);
+                DpiChanged += (_, _) => BeginInvoke(FitTray);
             }
             else
             {
@@ -109,16 +117,17 @@ sealed class Stage : Form
             if (mode == "full" && IsHandleCreated && !IsDisposed && !Disposing) BeginInvoke(Close);
         };
         VisibleChanged += (_, _) => RefreshCamera();
-        Resize += (_, _) => RefreshCamera();
+        Resize += (_, _) =>
+        {
+            RefreshCamera();
+            if (mode != "main") return;
+            if (WindowState == FormWindowState.Minimized) Send(new { inactive = true });
+            bool zoom = WindowState == FormWindowState.Maximized;
+            if (maximized == zoom) return;
+            maximized = zoom;
+            Send(new { maximized });
+        };
         Shown += async (_, _) => await LoadStage();
-    }
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        if (mode != "main") return;
-        Size Dips(int w, int h) => new(w * DeviceDpi / 96, h * DeviceDpi / 96);
-        MinimumSize = SizeFromClientSize(Dips(820, 560));
-        ClientSize = Dips(1040, 700);
     }
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -145,12 +154,13 @@ sealed class Stage : Form
         menu.Items.Add(zh ? "全屏预览" : "Full Screen Preview", null, (_, _) => Preview(Screen.FromControl(this)));
         menu.Items.Add(zh ? "设置…" : "Settings…", null, (_, _) => { Restore(); Send(new { settings = true }); });
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(zh ? "退出 Lookama" : "Quit Lookama", null, (_, _) => { quitting = true; Close(); });
+        menu.Items.Add(zh ? "退出 Lookama" : "Quit Lookama", null, (_, _) => { Restore(); Send(new { confirm = true }); });
         tray.ContextMenuStrip = menu;
     }
     public void Restore()
     {
         if (IsDisposed) return;
+        popup?.Hide();
         Show();
         if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
         Activate();
@@ -168,29 +178,76 @@ sealed class Stage : Form
     {
         if (!IsDisposed && view.CoreWebView2 != null) view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(data));
     }
+    static async Task MigrateSchemes(CoreWebView2 core, string folder, bool existing)
+    {
+        const string get = "localStorage.getItem('lookama.v1')";
+        async Task Visit(string host)
+        {
+            var url = $"https://{host}/storage.html";
+            var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void Loaded(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+            {
+                if (e.IsSuccess && core.Source == url) ready.TrySetResult();
+                else ready.TrySetException(new IOException(e.WebErrorStatus.ToString()));
+            }
+            core.NavigationCompleted += Loaded;
+            try
+            {
+                core.Navigate(url);
+                await ready.Task;
+            }
+            finally { core.NavigationCompleted -= Loaded; }
+        }
+        await Visit(Host);
+        if (existing)
+        {
+            var initialized = await core.ExecuteScriptAsync($"!!(localStorage.getItem('lookama.migrated') || {get})");
+            if (initialized == "true") return;
+            core.SetVirtualHostNameToFolderMapping(PreviousHost, folder, CoreWebView2HostResourceAccessKind.Deny);
+            await Visit(PreviousHost);
+            var saved = await core.ExecuteScriptAsync(get);
+            await Visit(Host);
+            core.ClearVirtualHostNameToFolderMapping(PreviousHost);
+            if (saved != "null")
+            {
+                var copied = await core.ExecuteScriptAsync($"if (!{get}) localStorage.setItem('lookama.v1', {saved}); !!{get}");
+                if (copied != "true") throw new IOException();
+            }
+        }
+        await core.ExecuteScriptAsync("localStorage.setItem('lookama.migrated','1')");
+    }
     async Task LoadStage()
     {
         try
         {
+            var existing = Directory.Exists(Environment.GetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER") ?? Data);
             var env = await CoreWebView2Environment.CreateAsync(null, Data);
             if (IsDisposed) return;
             await view.EnsureCoreWebView2Async(env);
             if (IsDisposed) return;
             var core = view.CoreWebView2;
-            core.SetVirtualHostNameToFolderMapping(Host, Path.Combine(AppContext.BaseDirectory, "dist"), CoreWebView2HostResourceAccessKind.Deny);
+            var folder = Path.Combine(AppContext.BaseDirectory, "dist");
+            core.SetVirtualHostNameToFolderMapping(Host, folder, CoreWebView2HostResourceAccessKind.Deny);
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
             core.Settings.AreBrowserAcceleratorKeysEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsPinchZoomEnabled = false;
+            if (mode == "main") core.Settings.IsNonClientRegionSupportEnabled = true;
             core.NewWindowRequested += (_, e) => e.Handled = true;
             core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
-            core.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith($"https://{Host}/", StringComparison.Ordinal);
+            bool migrating = true;
+            core.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith($"https://{Host}/", StringComparison.Ordinal)
+                && !(migrating && e.Uri == $"https://{PreviousHost}/storage.html");
+            await MigrateSchemes(core, folder, existing);
+            migrating = false;
+            if (IsDisposed) return;
             core.WebMessageReceived += (_, e) =>
             {
                 if (!e.Source.StartsWith($"https://{Host}/", StringComparison.Ordinal)) return;
                 var msg = e.TryGetWebMessageAsString();
+                if (mode == "tray") { FromTray(msg); return; }
                 if (msg == "exit" && mode == "saver") BeginInvoke(() => Application.Exit());
                 if (msg == "exit" && mode == "full") BeginInvoke(Close);
                 if (msg.StartsWith("camera:") && mode != "mini") { wantsCamera = msg == "camera:on"; RefreshCamera(); }
@@ -198,24 +255,12 @@ sealed class Stage : Form
                 if (msg.StartsWith("preview:")) Preview(Screen.AllScreens.FirstOrDefault(s => s.DeviceName == msg[8..]) ?? Screen.FromControl(this));
                 if (msg.StartsWith("language:") && language != msg[9..]) { language = msg[9..]; MenuForLanguage(); }
                 if (msg.StartsWith("hide:")) hideOnClose = msg == "hide:true";
-                if (msg == "startup:on" || msg == "startup:off")
+                try { DesktopCommand(msg); }
+                catch (Exception ex)
                 {
-                    try
-                    {
-                        using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-                        if (msg == "startup:on") key.SetValue("Lookama", $"\"{Path.Combine(AppContext.BaseDirectory, "Lookama.exe")}\" /background");
-                        else key.DeleteValue("Lookama", false);
-                    }
-                    catch (Exception ex) { MessageBox.Show(ex.Message, Text); }
-                    Send(new { startup = StartsAtLogin() });
+                    MessageBox.Show(this, ex.Message, Text);
+                    SystemStatus();
                 }
-                if (msg == "install")
-                {
-                    var file = Path.Combine(AppContext.BaseDirectory, "Lookama.scr");
-                    if (File.Exists(file)) Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "rundll32.exe"))
-                    { ArgumentList = { "desk.cpl,InstallScreenSaver", file } });
-                }
-                if (msg == "saver") Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "control.exe"), "desk.cpl,,1") { UseShellExecute = true });
                 if (msg == "quit") { quitting = true; BeginInvoke(Close); }
             };
             view.KeyDown += (_, e) =>
@@ -226,7 +271,9 @@ sealed class Stage : Form
                     BeginInvoke(() => { if (mode == "saver") Application.Exit(); else Close(); });
                 }
             };
-            var config = new { mode, version = Application.ProductVersion.Split('+')[0], startup = StartsAtLogin(), display = display.DeviceName, screens = Screen.AllScreens.Select(s => new { id = s.DeviceName, w = s.Bounds.Width, h = s.Bounds.Height }) };
+            var screens = await Task.WhenAll(Screen.AllScreens.Select(Describe));
+            if (IsDisposed) return;
+            var config = new { mode, version = Application.ProductVersion.Split('+')[0], system = mode is "main" or "tray" ? DesktopStatus() : null, display = display.DeviceName, screens };
             core.Navigate($"https://{Host}/index.html?config={Uri.EscapeDataString(JsonSerializer.Serialize(config))}");
         }
         catch (Exception ex)
@@ -242,7 +289,14 @@ sealed class Stage : Form
         if (mode == "main" && !quitting && hideOnClose && e.CloseReason == CloseReason.UserClosing)
         {
             e.Cancel = true;
+            Send(new { inactive = true });
             Hide();
+            return;
+        }
+        if (mode == "main" && !quitting && e.CloseReason == CloseReason.UserClosing && view.CoreWebView2 != null)
+        {
+            e.Cancel = true;
+            Send(new { confirm = true });
             return;
         }
         base.OnFormClosing(e);
@@ -253,13 +307,15 @@ sealed class Stage : Form
         wantsCamera = false;
         RefreshCamera();
         preview?.Close();
+        if (shortcutId != 0) Native.UnregisterHotKey(Handle, shortcutId);
+        popup?.Close();
         tray?.ContextMenuStrip?.Dispose();
         tray?.Dispose();
         base.OnFormClosed(e);
         if (mode == "saver" && Application.OpenForms.Count == 0) Application.ExitThread();
     }
 }
-static class Native
+static partial class Native
 {
     [DllImport("user32.dll")] public static extern nint SetParent(nint child, nint parent);
     [DllImport("user32.dll")] public static extern bool IsWindow(nint hwnd);

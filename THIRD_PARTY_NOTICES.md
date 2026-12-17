@@ -20,3 +20,9 @@ The Mac app uses **Sparkle** to check for, download, and install updates.
 - Repository: https://github.com/sparkle-project/Sparkle
 - Version: 2.11.0, added through Swift Package Manager
 - License: MIT, with notices for the code Sparkle includes; the complete text is in `Sparkle-LICENSE.txt` among the Mac app's resources.
+
+## Windows preview
+
+The Windows app bundles the Latin variable font from [Nunito](https://github.com/googlefonts/nunito) via Fontsource. Copyright 2014 The Nunito Project Authors. The SIL Open Font License 1.1 is included in `dist/Nunito-LICENSE.txt`.
+
+The Windows controls use [Phosphor Icons](https://github.com/phosphor-icons/core). Copyright 2023 Phosphor Icons. The MIT license is included in `dist/Phosphor-LICENSE.txt`.

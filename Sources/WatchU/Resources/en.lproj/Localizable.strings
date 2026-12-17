@@ -162,6 +162,15 @@
 "settings.general" = "General";
 "settings.language" = "Language";
 "settings.title" = "Settings";
+"windows.saver" = "Windows Screen Saver";
+"windows.saver.detail" = "Shows your selected preset full screen when your PC is idle.";
+"windows.saver.password" = "Screen Saver → On resume, display logon screen";
+"windows.tray" = "Runs in the System Tray";
+"windows.tray.detail" = "Lookama stays in the system tray when you close the window.";
+"windows.shortcut.record" = "Press a combination with Ctrl, Shift or Alt, or a function key. Esc cancels and Backspace clears.";
+"windows.erase" = "All presets and settings will be deleted and the default presets will return. This can’t be undone.";
+"windows.manual_update" = "Update this preview manually.";
+"windows.camera.privacy_note" = "Runs on this PC. Nothing is saved or uploaded.";
 "settings.version" = "Version";
 "update.action" = "Update";
 "update.check" = "Check for Updates";
